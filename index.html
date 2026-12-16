@@ -1894,11 +1894,9 @@ document.addEventListener('keydown', e => {
 
   lockBtn.addEventListener('click', () => {
     activeCode = null;
+    DATA = null;
     try { localStorage.removeItem(STORE_KEY); } catch {}
-    overlay.style.display = 'flex';
-    errEl.textContent = '';
-    input.value = '';
-    input.focus();
+    location.reload();
   });
 
   // Rafraîchissement automatique au retour sur l'application (après le bilan du dimanche)
