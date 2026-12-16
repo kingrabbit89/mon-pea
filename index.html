@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon PEA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mon PEA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A0A0A'/%3E%3Cpath d='M16 42L27 30L35 37L48 22' stroke='%23FFE040' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<style>
+:root {
+  --background: #FFFFFF;
+  --foreground: #0A0A0A;
+  --card: #FFFFFF;
+  --muted: #F5F5F5;
+  --muted-foreground: #525252;
+  --border: #E5E5E5;
+  --primary: #0A0A0A;
+  --primary-foreground: #FAFAFA;
+  --brand: #FFE040;
+  --brand-foreground: #1A1A1A;
+  --pos: #047857;
+  --pos-bg: #ECFDF5;
+  --neg: #B91C1C;
+  --neg-bg: #FEF2F2;
+  --warn: #B45309;
+  --warn-bg: #FFFBEB;
+  --cac: #737373;
+  --shadow-lift: 0 4px 16px rgba(10, 10, 10, 0.08), 0 1px 3px rgba(10, 10, 10, 0.05);
+  --radius-card: 16px;
+  --radius-inner: 12px;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Geist Mono", Menlo, Consolas, monospace;
+}
+
+.dark {
+  --background: #0A0A0A;
+  --foreground: #FAFAFA;
+  --card: #171717;
+  --muted: #242424;
+  --muted-foreground: #A3A3A3;
+  --border: #262626;
+  --primary: #FAFAFA;
+  --primary-foreground: #0A0A0A;
+  --brand: #FFE040;
+  --brand-foreground: #1A1A1A;
+  --pos: #34D399;
+  --pos-bg: rgba(16, 185, 129, 0.14);
+  --neg: #F87171;
+  --neg-bg: rgba(239, 68, 68, 0.14);
+  --warn: #FBBF24;
+  --warn-bg: rgba(245, 158, 11, 0.15);
+  --cac: #A3A3A3;
+  --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  background: var(--muted);
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.48;
+  color: var(--foreground);
+  background: var(--muted);
+  min-height: 100dvh;
+}
+
+.app-shell {
+  max-width: 460px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+@media (min-width: 500px) {
+  body { padding-block: 20px; }
+  .app-shell {
+    min-height: calc(100dvh - 40px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: clip;
+  }
+}
+
+.tnum { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+
+/* En-tête */
+.top-bar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+  padding: max(12px, env(safe-area-inset-top)) 18px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+
+.top-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: var(--primary); color: var(--brand);
+  display: grid; place-items: center; flex: none;
+}
+.dark .brand-mark { background: #1F1F1F; border: 1px solid var(--border); }
+.top-title { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.top-date { margin: 0; font-size: 12.5px; color: var(--muted-foreground); line-height: 1.25; }
+
+.icon-btn {
+  min-width: 44px; min-height: 44px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--card); color: var(--foreground);
+  display: inline-grid; place-items: center; cursor: pointer; padding: 0;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+.icon-btn:active { transform: scale(0.96); }
+@media (hover: hover) { .icon-btn:hover { background: var(--muted); } }
+
+/* Contenu principal */
+main { flex: 1; padding: 18px 18px calc(92px + env(safe-area-inset-bottom)); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab-panel.active { animation: panelIn 160ms ease-out; }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+.section { margin-top: 24px; }
+.section:first-child { margin-top: 0; }
+
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin-bottom: 12px; flex-wrap: wrap;
+}
+.section-title {
+  margin: 0; font-size: 18px; font-weight: 650;
+  letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance;
+}
+.section-meta { font-size: 12.5px; color: var(--muted-foreground); white-space: nowrap; }
+
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-card); padding: 18px;
+}
+.card-stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* Héro */
+.hero-label { font-size: 13px; font-weight: 500; color: var(--muted-foreground); margin: 0; }
+.hero-amount { margin: 6px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.hero-badges { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.pill-pos { background: var(--pos-bg); color: var(--pos); }
+.pill-neg { background: var(--neg-bg); color: var(--neg); }
+.pill-warn { background: var(--warn-bg); color: var(--warn); }
+.pill-muted { background: var(--muted); color: var(--foreground); }
+.pill-spark { background: var(--brand); color: var(--brand-foreground); }
+
+.gain-note {
+  margin: 14px 0 0; padding: 11px 13px; border-radius: var(--radius-inner);
+  background: var(--muted); font-size: 13.5px; color: var(--foreground); text-wrap: pretty;
+}
+.gain-note strong { font-weight: 600; }
+
+/* Répartition Actions / Dispo / Réservé */
+.alloc-wrap { margin-top: 16px; }
+.alloc-bar { height: 10px; border-radius: 999px; overflow: hidden; display: flex; gap: 2px; background: var(--muted); }
+.alloc-seg-actions { background: var(--foreground); border-radius: 999px 0 0 999px; }
+.alloc-seg-dispo { background: var(--pos); }
+.alloc-seg-reserve { background: var(--muted-foreground); opacity: 0.45; border-radius: 0 999px 999px 0; }
+.alloc-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.alloc-cell { min-width: 0; }
+.alloc-key { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-foreground); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dot-actions { background: var(--foreground); }
+.dot-dispo { background: var(--pos); }
+.dot-reserve { background: var(--muted-foreground); opacity: 0.55; }
+.alloc-val { margin-top: 2px; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+
+/* Sélecteur de période segmenté */
+.period-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--muted);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.period-btn {
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+  white-space: nowrap;
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+}
+.period-btn:active { transform: scale(0.96); }
+.period-btn[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Options sous la courbe */
+.chart-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.opt-toggle {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+}
+.opt-toggle:active { transform: scale(0.96); }
+.opt-toggle[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+.opt-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 2px solid currentColor;
+  flex: none;
+}
+
+/* Graphique courbe */
+.chart-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.chart-selected-val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.chart-selected-date { font-size: 12.5px; color: var(--muted-foreground); margin-top: 2px; }
+.chart-compare-line {
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--muted);
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chart-svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y; }
+.chart-caption { margin: 10px 0 0; font-size: 12.5px; color: var(--muted-foreground); text-wrap: pretty; }
+
+/* Répartition par secteurs */
+.theme-list { display: flex; flex-direction: column; gap: 11px; }
+.theme-row {
+  width: 100%; border: 0; background: none; color: inherit; font: inherit;
+  padding: 2px 0; text-align: start; cursor: pointer;
+}
+.theme-top {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  font-size: 14px;
+}
+.theme-name { font-weight: 600; }
+.theme-val { font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
+.theme-track {
+  margin-top: 5px; height: 7px; border-radius: 999px;
+  background: var(--muted); overflow: hidden;
+}
+.theme-fill { height: 100%; border-radius: 999px; background: var(--foreground); }
+
+/* Points clés */
+.info-row { display: flex; flex-direction: column; gap: 4px; padding-block: 12px; border-top: 1px solid var(--border); }
+.info-row:first-child { padding-top: 0; border-top: 0; }
+.info-row:last-child { padding-bottom: 0; }
+.info-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.info-title { font-size: 15px; font-weight: 600; margin: 0; }
+.info-desc { margin: 2px 0 0; font-size: 14px; color: var(--muted-foreground); text-wrap: pretty; }
+
+/* Top hausses / baisses */
+.movers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 350px) { .movers-grid { grid-template-columns: 1fr; } }
+.mover-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px; }
+.mover-head { font-size: 13px; font-weight: 600; color: var(--muted-foreground); margin: 0 0 8px; }
+.mover-item {
+  width: 100%; border: 0; background: none; color: inherit; font: inherit;
+  padding: 7px 0; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  cursor: pointer; text-align: start; min-height: 36px; border-top: 1px solid var(--border);
+}
+.mover-item:first-of-type { border-top: 0; }
+.mover-name { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mover-pct { font-size: 13.5px; font-weight: 650; white-space: nowrap; }
+
+/* Filtres, recherche et tri Actions */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-input {
+  width: 100%; min-height: 44px;
+  padding: 10px 38px 10px 38px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); color: var(--foreground);
+  font: inherit; font-size: 16px;
+}
+@media (min-width: 500px) { .search-input { font-size: 14.5px; } }
+.search-input::placeholder { color: var(--muted-foreground); }
+.search-icon {
+  position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--muted-foreground); pointer-events: none;
+}
+.search-clear {
+  position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%);
+  min-width: 36px; min-height: 36px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted-foreground); cursor: pointer;
+  display: none; place-items: center;
+}
+.search-clear.visible { display: grid; }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip {
+  flex: none; min-height: 38px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--card); color: var(--foreground);
+  font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+}
+.chip:active { transform: scale(0.96); }
+.chip[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+
+.active-theme-banner {
+  display: none; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; margin-bottom: 12px; border-radius: 12px;
+  background: var(--muted); font-size: 13px;
+}
+.active-theme-banner.visible { display: flex; }
+.link-btn {
+  border: 0; background: none; color: var(--foreground); font: inherit;
+  font-size: 13px; font-weight: 650; text-decoration: underline; cursor: pointer; padding: 4px 6px;
+}
+
+.controls-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px; margin-bottom: 12px;
+}
+.control-field label {
+  display: block; font-size: 12px; color: var(--muted-foreground); margin-bottom: 4px;
+}
+.sort-select {
+  width: 100%; min-height: 42px; padding: 6px 10px;
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card); color: var(--foreground);
+  font: inherit; font-size: 16px;
+}
+@media (min-width: 500px) { .sort-select { font-size: 14px; } }
+
+/* Liste actions */
+.stock-list { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
+.stock-row {
+  width: 100%; border: 0; border-top: 1px solid var(--border);
+  background: var(--card); color: var(--foreground); font: inherit;
+  padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  text-align: start; cursor: pointer; min-height: 68px;
+  transition: background-color 150ms ease-out;
+}
+.stock-row:first-child { border-top: 0; }
+.stock-row:active { background: var(--muted); }
+@media (hover: hover) { .stock-row:hover { background: var(--muted); } }
+.stock-left { min-width: 0; flex: 1; }
+.stock-name-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.stock-name { font-size: 15.5px; font-weight: 600; line-height: 1.25; }
+.advice-tag { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.stock-sub { margin-top: 3px; font-size: 13px; color: var(--muted-foreground); }
+.stock-right { text-align: end; flex: none; }
+.stock-val { font-size: 15.5px; font-weight: 650; line-height: 1.25; }
+.stock-gain { margin-top: 3px; font-size: 13px; font-weight: 600; }
+
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+.warn { color: var(--warn); }
+.muted { color: var(--muted-foreground); }
+
+/* Accordéon */
+details.disclosure { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
+details.disclosure summary {
+  list-style: none; cursor: pointer; padding: 15px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 52px; font-weight: 600; font-size: 15px;
+}
+details.disclosure summary::-webkit-details-marker { display: none; }
+.chevron { transition: transform 160ms ease-out; color: var(--muted-foreground); flex: none; }
+details.disclosure[open] .chevron { transform: rotate(180deg); }
+.disclosure-body { padding: 0 16px 14px; border-top: 1px solid var(--border); }
+
+.zombie-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px;
+}
+.zombie-row:first-child { border-top: 0; }
+
+/* Résumé Ordres + cartes */
+.order-summary-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.order-stat {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-inner); padding: 12px;
+}
+.order-stat span { display: block; font-size: 12px; color: var(--muted-foreground); }
+.order-stat strong { display: block; margin-top: 3px; font-size: 15.5px; font-weight: 700; }
+
+.order-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 15px 16px; }
+.order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.order-title { font-size: 15.5px; font-weight: 650; margin: 0; }
+.order-sub { margin: 3px 0 0; font-size: 13.5px; color: var(--muted-foreground); }
+.order-meter { margin-top: 12px; height: 7px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+.order-meter-fill { height: 100%; border-radius: 999px; background: var(--foreground); }
+.order-meter-fill.spark { background: var(--pos); }
+.order-meter-fill.warn { background: var(--warn); }
+.order-foot {
+  margin-top: 8px; display: flex; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; color: var(--muted-foreground); flex-wrap: wrap;
+}
+
+/* Bilan : priorités, calendrier et lexique */
+.priority-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.priority-item { display: flex; gap: 12px; align-items: flex-start; }
+.priority-num {
+  width: 26px; height: 26px; border-radius: 999px;
+  background: var(--primary); color: var(--primary-foreground);
+  font-size: 13px; font-weight: 700; display: grid; place-items: center; flex: none; margin-top: 1px;
+}
+.priority-text { margin: 0; font-size: 14.5px; line-height: 1.48; text-wrap: pretty; }
+
+.rdv-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding-block: 11px; border-top: 1px solid var(--border);
+}
+.rdv-row:first-child { padding-top: 0; border-top: 0; }
+.rdv-row:last-child { padding-bottom: 0; }
+.rdv-date {
+  min-width: 64px; padding: 5px 8px; border-radius: 10px;
+  background: var(--muted); text-align: center;
+  font-size: 12px; font-weight: 700; flex: none;
+}
+.rdv-body { min-width: 0; flex: 1; }
+.rdv-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rdv-title { font-weight: 650; font-size: 14.5px; }
+.rdv-detail { margin: 3px 0 0; font-size: 13.5px; color: var(--muted-foreground); text-wrap: pretty; }
+
+.glossary-item { padding: 11px 0; border-top: 1px solid var(--border); }
+.glossary-item:first-child { border-top: 0; }
+.glossary-term { font-weight: 650; font-size: 14.5px; margin: 0 0 3px; }
+.glossary-def { margin: 0; font-size: 13.5px; color: var(--muted-foreground); text-wrap: pretty; }
+
+.disclaimer {
+  margin-top: 20px; font-size: 12.5px; color: var(--muted-foreground);
+  text-align: center; padding-inline: 8px; text-wrap: pretty;
+}
+
+/* Barre d'onglets fixe */
+.tab-bar {
+  position: fixed; bottom: 0; inset-inline: 0; max-width: 460px; margin-inline: auto; z-index: 30;
+  background: var(--background); border-top: 1px solid var(--border);
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+}
+@media (min-width: 500px) { .tab-bar { position: sticky; bottom: 0; } }
+
+.tab-btn {
+  min-height: 50px; border: 0; border-radius: 12px; background: transparent;
+  color: var(--muted-foreground); font: inherit; font-size: 11.5px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  cursor: pointer; padding: 4px 2px;
+  transition: color 150ms ease-out, background-color 150ms ease-out, transform 150ms ease-out;
+}
+.tab-btn:focus-visible { outline: 2px solid var(--foreground); outline-offset: -2px; }
+.tab-btn:active { transform: scale(0.96); }
+.tab-btn[aria-selected="true"] { color: var(--foreground); background: var(--muted); }
+
+/* Fiche détaillée (bottom sheet) */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.48);
+  display: none; align-items: flex-end; justify-content: center; overscroll-behavior: contain;
+}
+.sheet-backdrop.open { display: flex; }
+
+.sheet {
+  width: 100%; max-width: 460px; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); border-top-left-radius: 18px; border-top-right-radius: 18px;
+  border: 1px solid var(--border); border-bottom: 0;
+  padding: 10px 20px max(24px, env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-lift);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-backdrop.open .sheet { animation: sheetUp 190ms cubic-bezier(0.2, 0, 0, 1); }
+  @keyframes sheetUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+.sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 14px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sheet-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.sheet-sub { margin: 3px 0 0; font-size: 13.5px; color: var(--muted-foreground); }
+
+.sheet-chart-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border);
+}
+.sheet-chart-legend {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--muted-foreground); margin-bottom: 6px; flex-wrap: wrap;
+}
+
+.horizons-strip {
+  margin-top: 12px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+}
+.horizon-cell {
+  background: var(--muted); border-radius: 10px; padding: 8px 6px; text-align: center;
+}
+.horizon-cell span { display: block; font-size: 11.5px; color: var(--muted-foreground); }
+.horizon-cell strong { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; }
+
+.sheet-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.metric-box { background: var(--muted); border-radius: var(--radius-inner); padding: 11px 13px; }
+.metric-box-label { font-size: 12px; color: var(--muted-foreground); }
+.metric-box-val { margin-top: 3px; font-size: 15.5px; font-weight: 700; }
+
+.sheet-advice { margin-top: 12px; padding: 13px 14px; border-radius: var(--radius-inner); border: 1px solid var(--border); }
+.sheet-advice p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+
+.repere-list { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.repere-item { border: 1px solid var(--border); border-radius: var(--radius-inner); padding: 10px; }
+.repere-item span { display: block; font-size: 11.5px; color: var(--muted-foreground); }
+.repere-item strong { display: block; margin-top: 3px; font-size: 13px; font-weight: 650; line-height: 1.3; overflow-wrap: break-word; }
+
+.sheet-close-btn {
+  margin-top: 16px; width: 100%; min-height: 48px; border: 0; border-radius: 999px;
+  background: var(--primary); color: var(--primary-foreground);
+  font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer;
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.sheet-close-btn:active { opacity: 0.85; transform: scale(0.96); }
+
+/* Écran de verrouillage (version web privée chiffrée) */
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.lock-overlay {
+  position: fixed; inset: 0; z-index: 80;
+  background: var(--background);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px 20px;
+}
+.lock-card {
+  width: 100%; max-width: 380px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 26px 22px;
+}
+.lock-logo {
+  width: 48px; height: 48px; border-radius: 13px;
+  background: var(--primary); color: var(--brand);
+  display: grid; place-items: center; margin-bottom: 16px;
+}
+.dark .lock-logo { background: #1F1F1F; border: 1px solid var(--border); }
+.lock-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+.lock-sub { margin: 6px 0 20px; font-size: 14.5px; color: var(--muted-foreground); text-wrap: pretty; }
+.lock-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.lock-input-wrap { position: relative; }
+.lock-input {
+  width: 100%; min-height: 48px; padding: 11px 46px 11px 14px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); color: var(--foreground);
+  font: inherit; font-size: 16px;
+}
+.lock-eye {
+  position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%);
+  min-width: 40px; min-height: 40px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--muted-foreground); cursor: pointer;
+  display: grid; place-items: center;
+}
+.lock-remember {
+  margin-top: 14px; display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--foreground); cursor: pointer; min-height: 36px;
+}
+.lock-remember input { width: 18px; height: 18px; accent-color: var(--foreground); }
+.lock-error {
+  margin: 10px 0 0; font-size: 13.5px; color: var(--neg); min-height: 20px;
+}
+.lock-btn {
+  margin-top: 14px; width: 100%; min-height: 52px; border: 0; border-radius: 999px;
+  background: var(--primary); color: var(--primary-foreground);
+  font: inherit; font-size: 16px; font-weight: 650; cursor: pointer;
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.lock-btn:active { opacity: 0.85; transform: scale(0.96); }
+.lock-btn:disabled { opacity: 0.55; cursor: wait; }
+.lock-foot {
+  margin: 16px 0 0; font-size: 12.5px; color: var(--muted-foreground); text-align: center; text-wrap: pretty;
+}
+</style>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <header class="top-bar">
+    <div class="top-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 17l6-6 4 4 6-8"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="top-title">Mon PEA</h1>
+        <p class="top-date" id="topDate">Mis à jour</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="lockBtn" aria-label="Verrouiller l'application" style="display:none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Basculer entre le thème clair et le thème sombre">
+        <svg id="iconSun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="iconMoon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- ONGLET 1 : RÉSUMÉ -->
+    <section class="tab-panel active" id="panel-resume" role="tabpanel" aria-labelledby="tab-resume">
+      <div class="section">
+        <div class="card">
+          <p class="hero-label">Valeur totale de ton PEA</p>
+          <p class="hero-amount tnum" id="heroTotal"></p>
+          <div class="hero-badges" id="heroBadges"></div>
+          <div class="gain-note" id="gainNote"></div>
+
+          <div class="alloc-wrap">
+            <div class="alloc-bar" id="allocBar" aria-hidden="true"></div>
+            <div class="alloc-grid" id="allocGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Évolution sur la durée</h2>
+          <span class="section-meta" id="chartHorizonMeta">Sur 1 an</span>
+        </div>
+        <div class="card">
+          <div class="period-bar" role="group" aria-label="Choisir la période d'évolution" id="periodBar">
+            <button type="button" class="period-btn" data-period="1s" aria-pressed="false">7 j</button>
+            <button type="button" class="period-btn" data-period="1m" aria-pressed="false">1 mois</button>
+            <button type="button" class="period-btn" data-period="3m" aria-pressed="false">3 mois</button>
+            <button type="button" class="period-btn" data-period="6m" aria-pressed="false">6 mois</button>
+            <button type="button" class="period-btn" data-period="1a" aria-pressed="true">1 an</button>
+            <button type="button" class="period-btn" data-period="suivi" aria-pressed="false">Suivi</button>
+          </div>
+
+          <div class="chart-header">
+            <div>
+              <div class="chart-selected-val tnum" id="chartVal"></div>
+              <div class="chart-selected-date" id="chartDate"></div>
+            </div>
+            <span class="pill pill-muted tnum" id="chartDiff"></span>
+          </div>
+
+          <div class="chart-compare-line tnum" id="chartCompareLine" style="display:none;"></div>
+
+          <svg class="chart-svg" id="valoChart" viewBox="0 0 360 148" role="img" aria-label="Courbe d'évolution du portefeuille"></svg>
+
+          <div class="chart-options" id="chartOptions">
+            <button type="button" class="opt-toggle" id="btnCompareCac" aria-pressed="true">
+              <span class="opt-dot" aria-hidden="true"></span>
+              Comparer au CAC 40
+            </button>
+            <button type="button" class="opt-toggle" id="btnScopeMode" aria-pressed="false">
+              Actions seules
+            </button>
+          </div>
+
+          <p class="chart-caption" id="chartCaption"></p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Ce qui a le plus bougé</h2>
+          <span class="section-meta" id="moversMeta">Sur 1 an</span>
+        </div>
+        <div class="movers-grid">
+          <div class="mover-card">
+            <h3 class="mover-head">Meilleures hausses</h3>
+            <div id="topHausses"></div>
+          </div>
+          <div class="mover-card">
+            <h3 class="mover-head">Plus fortes baisses</h3>
+            <div id="topBaisses"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Où est placé ton argent</h2>
+          <span class="section-meta">Par grand domaine</span>
+        </div>
+        <div class="card">
+          <div class="theme-list" id="themesList"></div>
+          <p class="chart-caption">Touche un domaine pour voir uniquement les actions correspondantes.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">L'essentiel cette semaine</h2>
+          <span class="pill pill-spark">À retenir</span>
+        </div>
+        <div class="card" id="pointsClesBox"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : ACTIONS -->
+    <section class="tab-panel" id="panel-actions" role="tabpanel" aria-labelledby="tab-actions">
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Tes actions actives</h2>
+          <span class="section-meta tnum" id="actionsCount"></span>
+        </div>
+
+        <div class="search-wrap">
+          <label for="stockSearch" class="sr-only">Rechercher une action</label>
+          <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input id="stockSearch" type="search" class="search-input" placeholder="Chercher une action ou un secteur…" autocomplete="off">
+          <button type="button" class="search-clear" id="searchClear" aria-label="Effacer la recherche">✕</button>
+        </div>
+
+        <div class="active-theme-banner" id="themeBanner">
+          <span id="themeBannerText"></span>
+          <button type="button" class="link-btn" id="clearThemeBtn">Tout afficher</button>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filtrer les actions par conseil" id="filterBar">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">Toutes</button>
+          <button type="button" class="chip" data-filter="renforcer" aria-pressed="false">Renforcer</button>
+          <button type="button" class="chip" data-filter="preserver" aria-pressed="false">Garder</button>
+          <button type="button" class="chip" data-filter="reduire" aria-pressed="false">Alléger</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-field">
+            <label for="horizonSelect">Performance affichée</label>
+            <select id="horizonSelect" class="sort-select">
+              <option value="achat">Depuis ton achat</option>
+              <option value="1s">Sur 7 jours</option>
+              <option value="1m">Sur 1 mois</option>
+              <option value="3m">Sur 3 mois</option>
+              <option value="6m">Sur 6 mois</option>
+              <option value="1a">Sur 1 an</option>
+            </select>
+          </div>
+          <div class="control-field">
+            <label for="sortSelect">Classer par</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="valo">Montant placé</option>
+              <option value="perf">Performance (%)</option>
+              <option value="nom">Ordre alphabétique</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stock-list" id="stockList"></div>
+        <div class="sr-only" role="status" aria-live="polite" id="filterStatus"></div>
+      </div>
+
+      <div class="section">
+        <details class="disclosure" id="zombiesDetails">
+          <summary>
+            <span id="zombiesSummary">Anciennes petites lignes</span>
+            <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </summary>
+          <div class="disclosure-body">
+            <p class="info-desc" style="margin:10px 0 6px;">Petites positions historiques conservées à part pour ne pas polluer ta lecture quotidienne.</p>
+            <div id="zombiesList"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : ORDRES -->
+    <section class="tab-panel" id="panel-ordres" role="tabpanel" aria-labelledby="tab-ordres">
+      <div class="section">
+        <div class="order-summary-grid" id="orderSummaryGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Achats programmés</h2>
+          <span class="section-meta tnum" id="achatsTotal"></span>
+        </div>
+        <div class="card-stack" id="achatsList"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Ventes programmées</h2>
+          <span class="section-meta tnum" id="ventesTotal"></span>
+        </div>
+        <div class="card-stack" id="ventesList"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : BILAN -->
+    <section class="tab-panel" id="panel-bilan" role="tabpanel" aria-labelledby="tab-bilan">
+      <div class="section">
+        <div class="card">
+          <p class="hero-label" id="bilanTitre"></p>
+          <p style="margin:8px 0 0; font-size:15.5px; line-height:1.52; text-wrap:pretty;" id="bilanMeteo"></p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Les 3 priorités</h2>
+        </div>
+        <div class="card">
+          <ol class="priority-list" id="prioritesList"></ol>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Prochains rendez-vous</h2>
+          <span class="section-meta">Dividendes et résultats</span>
+        </div>
+        <div class="card" id="rdvList"></div>
+      </div>
+
+      <div class="section">
+        <details class="disclosure">
+          <summary>
+            <span>Petit lexique sans jargon</span>
+            <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </summary>
+          <div class="disclosure-body">
+            <div class="glossary-item">
+              <p class="glossary-term">Prix moyen d'achat (PRU)</p>
+              <p class="glossary-def">Le prix moyen auquel tu as acheté tes actions. Si le cours actuel est au-dessus, tu es en gain.</p>
+            </div>
+            <div class="glossary-item">
+              <p class="glossary-term">CAC 40</p>
+              <p class="glossary-def">L'indice de référence des 40 plus grandes entreprises françaises en Bourse. Le comparer à ton PEA permet de voir si tes choix font mieux que le marché.</p>
+            </div>
+            <div class="glossary-item">
+              <p class="glossary-term">Gain ou perte latent</p>
+              <p class="glossary-def">Ce que tu gagnes ou perds sur le papier aujourd'hui. Il ne devient définitif que le jour où tu vends.</p>
+            </div>
+            <div class="glossary-item">
+              <p class="glossary-term">Espèces réservées</p>
+              <p class="glossary-def">L'argent mis de côté par ta banque pour payer automatiquement tes ordres d'achat s'ils se déclenchent.</p>
+            </div>
+            <div class="glossary-item">
+              <p class="glossary-term">Ordre à cours limité</p>
+              <p class="glossary-def">Un prix précis que tu fixes à l'avance : la banque achète seulement si l'action descend jusqu'à ce prix (ou vend si elle monte jusqu'à ce prix).</p>
+            </div>
+            <div class="glossary-item">
+              <p class="glossary-term">Dividende</p>
+              <p class="glossary-def">Une part des bénéfices de l'entreprise versée directement en espèces sur ton PEA.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <p class="disclaimer">Outil personnel d'aide à la décision, actualisé lors de chaque veille hebdomadaire du dimanche 18 h. Ce tableau n'est pas un conseiller financier agréé et ne passe jamais aucun ordre sur ton PEA.</p>
+    </section>
+  </main>
+
+  <nav class="tab-bar" role="tablist" aria-label="Navigation principale">
+    <button type="button" class="tab-btn" id="tab-resume" role="tab" aria-selected="true" aria-controls="panel-resume" data-tab="resume">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
+      </svg>
+      <span>Résumé</span>
+    </button>
+    <button type="button" class="tab-btn" id="tab-actions" role="tab" aria-selected="false" aria-controls="panel-actions" data-tab="actions">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-7"/>
+      </svg>
+      <span>Actions</span>
+    </button>
+    <button type="button" class="tab-btn" id="tab-ordres" role="tab" aria-selected="false" aria-controls="panel-ordres" data-tab="ordres">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+      </svg>
+      <span>Ordres</span>
+    </button>
+    <button type="button" class="tab-btn" id="tab-bilan" role="tab" aria-selected="false" aria-controls="panel-bilan" data-tab="bilan">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>
+      </svg>
+      <span>Bilan</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Fiche détaillée d'une action -->
+<div class="sheet-backdrop" id="sheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet" id="sheetDialog" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <h2 class="sheet-title" id="sheetTitle"></h2>
+        <p class="sheet-sub" id="sheetSub"></p>
+      </div>
+      <span class="pill" id="sheetCatPill"></span>
+    </div>
+
+    <div class="sheet-chart-box" id="sheetChartBox"></div>
+    <div class="horizons-strip" id="sheetHorizons"></div>
+    <div class="sheet-grid" id="sheetGrid"></div>
+    <div class="sheet-advice" id="sheetAdvice"></div>
+    <div class="repere-list" id="sheetReperes"></div>
+    <div id="sheetOrders"></div>
+    <button type="button" class="sheet-close-btn" id="sheetCloseBtn">Fermer</button>
+  </div>
+</div>
+
+<div class="lock-overlay" id="lockOverlay">
+  <form class="lock-card" id="lockForm" novalidate>
+    <div class="lock-logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 17l6-6 4 4 6-8"/>
+      </svg>
+    </div>
+    <h1 class="lock-title">Mon PEA</h1>
+    <p class="lock-sub">Accès privé chiffré. Saisis ton code personnel pour consulter ton portefeuille.</p>
+    <label class="lock-label" for="lockCodeInput">Code d'accès</label>
+    <div class="lock-input-wrap">
+      <input id="lockCodeInput" type="password" class="lock-input" autocomplete="current-password" placeholder="Ton code secret" required>
+      <button type="button" class="lock-eye" id="lockEyeBtn" aria-label="Afficher ou masquer le code">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+    <label class="lock-remember">
+      <input type="checkbox" id="lockRemember" checked>
+      <span>Rester connecté sur cet appareil</span>
+    </label>
+    <p class="lock-error" id="lockError" role="status" aria-live="polite"></p>
+    <button type="submit" class="lock-btn" id="lockSubmitBtn">Ouvrir mon PEA</button>
+    <p class="lock-foot">Tes données sont chiffrées avant mise en ligne et déchiffrées uniquement sur ton appareil.</p>
+  </form>
+</div>
+
+<script>
+let DATA = null;
+let appInitialized = false;
+
+const eurFmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eurRoundFmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+function fmtEur(v, signed = false) {
+  const s = eurFmt.format(Math.abs(v));
+  if (signed) {
+    if (Math.abs(v) < 0.005) return s;
+    return (v >= 0 ? '+' : '-') + s;
+  }
+  return v < 0 ? '-' + s : s;
+}
+
+function fmtPct(v, signed = true) {
+  if (v === null || v === undefined) return 'n.d.';
+  const rounded = Math.round(v * 10) / 10;
+  const abs = Math.abs(rounded).toFixed(1).replace('.', ',');
+  if (!signed || rounded === 0) return abs + '\u00A0%';
+  return (rounded > 0 ? '+' : '-') + abs + '\u00A0%';
+}
+
+function fmtPrix(v) {
+  const dec = v < 20 ? 3 : 2;
+  return v.toFixed(dec).replace('.', ',') + '\u00A0€';
+}
+
+function nbspUnit(s) {
+  return String(s ?? '').replace(/ €/g, '\u00A0€').replace(/ %/g, '\u00A0%');
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function catInfo(cat) {
+  if (cat === 'renforcer') return { label: 'À renforcer', cls: 'pill-pos', short: 'À renforcer' };
+  if (cat === 'reduire') return { label: 'Prendre du gain', cls: 'pill-warn', short: 'Alléger' };
+  return { label: 'À garder', cls: 'pill-muted', short: 'À garder' };
+}
+
+/* Thème clair / sombre */
+const themeBtn = document.getElementById('themeBtn');
+const iconSun = document.getElementById('iconSun');
+const iconMoon = document.getElementById('iconMoon');
+
+function applyTheme(dark, instant = false) {
+  if (instant) {
+    const style = document.createElement('style');
+    style.textContent = '*,*::before,*::after{transition:none !important}';
+    document.head.appendChild(style);
+    document.documentElement.classList.toggle('dark', dark);
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => style.remove());
+  } else {
+    document.documentElement.classList.toggle('dark', dark);
+  }
+  iconSun.style.display = dark ? 'block' : 'none';
+  iconMoon.style.display = dark ? 'none' : 'block';
+  try { localStorage.setItem('mon-pea-theme', dark ? 'dark' : 'light'); } catch {}
+}
+
+(function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem('mon-pea-theme'); } catch {}
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved ? saved === 'dark' : prefersDark, false);
+})();
+
+themeBtn.addEventListener('click', () => {
+  applyTheme(!document.documentElement.classList.contains('dark'), true);
+});
+
+/* Navigation par onglets */
+const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+const panels = Array.from(document.querySelectorAll('.tab-panel'));
+
+function activateTab(name) {
+  tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+  panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+tabs.forEach((btn, idx) => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); const n = tabs[(idx + 1) % tabs.length]; n.focus(); activateTab(n.dataset.tab); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); const p = tabs[(idx - 1 + tabs.length) % tabs.length]; p.focus(); activateTab(p.dataset.tab); }
+  });
+});
+
+let currentFilter = 'all';
+let currentTheme = '';
+let currentHorizon = 'achat';
+let currentSort = 'valo';
+let currentQuery = '';
+
+/* Héro Résumé */
+function renderAppData(newData) {
+DATA = newData;
+const s = DATA.synthese;
+document.getElementById('topDate').textContent = 'À jour au ' + DATA.date_mise_a_jour;
+document.getElementById('heroTotal').textContent = fmtEur(s.valorisation_totale);
+
+const semCls = s.gain_semaine_eur >= 0 ? 'pill-pos' : 'pill-neg';
+const semArrow = s.gain_semaine_eur >= 0 ? '▲' : '▼';
+const pmvCls = s.pmv_globale >= 0 ? 'pill-pos' : 'pill-neg';
+
+document.getElementById('heroBadges').innerHTML =
+  `<span class="pill ${pmvCls} tnum">Bilan total : ${fmtEur(s.pmv_globale, true)}</span>` +
+  `<span class="pill ${semCls} tnum">${semArrow} ${fmtEur(s.gain_semaine_eur, true)} (${fmtPct(s.var_semaine_pct)}) sur 7\u00A0j</span>`;
+
+document.getElementById('gainNote').innerHTML =
+  `Tes <strong>${DATA.actives.length} actions actives</strong> gagnent <strong class="${s.pmv_actives >= 0 ? 'pos' : 'neg'} tnum">${fmtEur(s.pmv_actives, true)} (${fmtPct(s.perf_actives_pct)})</strong>.` +
+  ` <span class="muted">Les ${DATA.zombies.length} anciennes petites lignes pèsent ${fmtEur(s.pmv_zombies, true)} dans le total.</span>`;
+
+document.getElementById('allocBar').innerHTML =
+  `<div class="alloc-seg-actions" style="width:${s.part_actions_pct}%"></div>` +
+  `<div class="alloc-seg-dispo" style="width:${s.part_dispo_pct}%"></div>` +
+  `<div class="alloc-seg-reserve" style="width:${s.part_reserve_pct}%"></div>`;
+
+document.getElementById('allocGrid').innerHTML = `
+  <div class="alloc-cell">
+    <div class="alloc-key"><span class="dot dot-actions"></span>Actions</div>
+    <div class="alloc-val tnum">${eurRoundFmt.format(s.total_titres)}</div>
+  </div>
+  <div class="alloc-cell">
+    <div class="alloc-key"><span class="dot dot-dispo"></span>Dispo</div>
+    <div class="alloc-val tnum">${eurRoundFmt.format(s.especes_dispo)}</div>
+  </div>
+  <div class="alloc-cell">
+    <div class="alloc-key"><span class="dot dot-reserve"></span>Réservé</div>
+    <div class="alloc-val tnum">${eurRoundFmt.format(s.especes_reservees)}</div>
+  </div>
+`;
+
+/* Courbe multi-horizons + CAC 40 + Top mouvements */
+const PERIOD_CONFIG = {
+  '1s': { label: 'Sur 7 jours', bars: 6, stockField: 'var_1s' },
+  '1m': { label: 'Sur 1 mois', bars: 22, stockField: 'var_1m' },
+  '3m': { label: 'Sur 3 mois', bars: 64, stockField: 'var_3m' },
+  '6m': { label: 'Sur 6 mois', bars: 127, stockField: 'var_6m' },
+  '1a': { label: 'Sur 1 an', bars: 999, stockField: 'var_1a' },
+  'suivi': { label: 'Suivi réel', bars: 0, stockField: 'perf_pct' }
+};
+
+let currentPeriod = '1a';
+let compareCac = true;
+let actionsOnly = false;
+
+function getPeriodSlice(period) {
+  const s1 = DATA.serie_1an || { dates: [], labels: [], actions: [], total: [], cac40: [] };
+  if (period === 'suivi' || !s1.dates.length) {
+    const h = DATA.historique || [];
+    return {
+      isReal: true,
+      labels: h.map(x => x.label),
+      notes: h.map(x => x.evenement || 'Relevé hebdomadaire'),
+      values: h.map(x => actionsOnly ? x.total_titres : x.valorisation_totale),
+      cac: []
+    };
+  }
+  const n = s1.dates.length;
+  const take = Math.min(n, PERIOD_CONFIG[period].bars);
+  const start = Math.max(0, n - take);
+  const vals = (actionsOnly ? s1.actions : s1.total).slice(start);
+  const labels = s1.labels.slice(start);
+  const cac = s1.cac40.slice(start);
+  return {
+    isReal: false,
+    labels,
+    notes: labels.map(() => actionsOnly ? 'Tes 17 actions actives' : 'Ton PEA (actions + espèces)'),
+    values: vals,
+    cac
+  };
+}
+
+function renderPeriodChart() {
+  const cfg = PERIOD_CONFIG[currentPeriod];
+  const slice = getPeriodSlice(currentPeriod);
+  const svg = document.getElementById('valoChart');
+  const valEl = document.getElementById('chartVal');
+  const dateEl = document.getElementById('chartDate');
+  const diffEl = document.getElementById('chartDiff');
+  const metaEl = document.getElementById('chartHorizonMeta');
+  const capEl = document.getElementById('chartCaption');
+  const cmpEl = document.getElementById('chartCompareLine');
+  const btnCac = document.getElementById('btnCompareCac');
+
+  metaEl.textContent = cfg.label;
+  btnCac.style.display = slice.isReal ? 'none' : 'inline-flex';
+
+  const vals = slice.values;
+  if (!vals.length) return;
+
+  const firstV = vals[0];
+  const lastV = vals[vals.length - 1];
+  const hasCac = !slice.isReal && compareCac && slice.cac.length === vals.length && slice.cac[0] > 0;
+
+  // Normaliser le CAC 40 sur la même valeur de départ en euros pour une comparaison visuelle directe
+  const cacScaled = hasCac ? slice.cac.map(c => firstV * (c / slice.cac[0])) : [];
+
+  const allSeriesVals = hasCac ? vals.concat(cacScaled) : vals;
+  const rawMin = Math.min(...allSeriesVals);
+  const rawMax = Math.max(...allSeriesVals);
+  const pad = Math.max((rawMax - rawMin) * 0.16, 25);
+  const minV = rawMin - pad;
+  const maxV = rawMax + pad;
+
+  const W = 360, left = 10, right = 350, top = 14, bottom = 114;
+  const stepX = vals.length > 1 ? (right - left) / (vals.length - 1) : 0;
+
+  const pts = vals.map((v, i) => ({
+    x: vals.length === 1 ? W / 2 : left + i * stepX,
+    y: bottom - ((v - minV) / (maxV - minV || 1)) * (bottom - top),
+    v,
+    label: slice.labels[i],
+    note: slice.notes[i],
+    cacPct: hasCac ? ((slice.cac[i] - slice.cac[0]) / slice.cac[0]) * 100 : null
+  }));
+
+  const linePath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+  const areaPath = pts.length > 1
+    ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${bottom} L ${pts[0].x.toFixed(1)} ${bottom} Z`
+    : '';
+
+  let cacPath = '';
+  if (hasCac && pts.length > 1) {
+    cacPath = cacScaled.map((cv, i) => {
+      const x = left + i * stepX;
+      const y = bottom - ((cv - minV) / (maxV - minV || 1)) * (bottom - top);
+      return (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join(' ');
+  }
+
+  const totalDiff = lastV - firstV;
+  const strokeColor = totalDiff >= 0 ? 'var(--pos)' : 'var(--neg)';
+  const gridYs = [top, (top + bottom) / 2, bottom];
+
+  let out = `<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.18"/><stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.01"/></linearGradient></defs>`;
+  gridYs.forEach(gy => {
+    out += `<line x1="${left}" y1="${gy.toFixed(1)}" x2="${right}" y2="${gy.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1"/>`;
+  });
+  if (areaPath) out += `<path d="${areaPath}" fill="url(#areaGrad)"/>`;
+  if (cacPath) out += `<path d="${cacPath}" fill="none" stroke="var(--cac)" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"/>`;
+  if (pts.length > 1) out += `<path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  // Repères de dates (3 à 4 étiquettes lisibles sans chevauchement)
+  const labelIdxs = pts.length <= 4
+    ? pts.map((_, i) => i)
+    : [0, Math.round((pts.length - 1) / 3), Math.round(((pts.length - 1) * 2) / 3), pts.length - 1];
+  labelIdxs.forEach((idx, pos) => {
+    const p = pts[idx];
+    const anchor = pos === 0 ? 'start' : (pos === labelIdxs.length - 1 ? 'end' : 'middle');
+    out += `<text x="${p.x.toFixed(1)}" y="138" text-anchor="${anchor}" fill="var(--muted-foreground)" font-size="11.5" font-family="var(--sans)">${esc(p.label)}</text>`;
+  });
+
+  // Ligne verticale et curseur interactif
+  out += `<line id="chartCursorLine" x1="0" y1="${top}" x2="0" y2="${bottom}" stroke="var(--border)" stroke-width="1.2" style="display:none"/>`;
+  out += `<circle id="chartCursorDot" cx="0" cy="0" r="5.5" fill="var(--background)" stroke="${strokeColor}" stroke-width="2.8"/>`;
+
+  if (slice.isReal) {
+    pts.forEach((p, i) => {
+      out += `<circle data-idx="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--background)" stroke="${strokeColor}" stroke-width="2"/>`;
+    });
+  }
+
+  // Zone de clic/glissement sur toute la largeur du graphique
+  out += `<rect id="chartScrub" x="${left}" y="0" width="${right - left}" height="${bottom + 10}" fill="transparent" style="cursor:crosshair"/>`;
+
+  svg.innerHTML = out;
+
+  const cursorLine = document.getElementById('chartCursorLine');
+  const cursorDot = document.getElementById('chartCursorDot');
+  const scrub = document.getElementById('chartScrub');
+
+  function showPoint(idx) {
+    const p = pts[idx];
+    const diff = p.v - firstV;
+    const diffPct = firstV > 0 ? (diff / firstV) * 100 : 0;
+
+    valEl.textContent = fmtEur(p.v);
+    dateEl.textContent = `${p.label} · ${p.note}`;
+    diffEl.textContent = idx === 0 ? 'Départ période' : `${fmtEur(diff, true)} (${fmtPct(diffPct)})`;
+    diffEl.className = 'pill tnum ' + (idx === 0 ? 'pill-muted' : (diff >= 0 ? 'pill-pos' : 'pill-neg'));
+
+    cursorDot.setAttribute('cx', p.x.toFixed(1));
+    cursorDot.setAttribute('cy', p.y.toFixed(1));
+    cursorLine.setAttribute('x1', p.x.toFixed(1));
+    cursorLine.setAttribute('x2', p.x.toFixed(1));
+    cursorLine.style.display = idx === pts.length - 1 ? 'none' : 'block';
+
+    if (hasCac && p.cacPct !== null) {
+      const ecart = diffPct - p.cacPct;
+      const verdict = ecart >= 0.2 ? 'Tu bats le CAC 40' : (ecart <= -0.2 ? 'Sous le CAC 40' : 'Au niveau du CAC 40');
+      const vCls = ecart >= 0 ? 'pos' : 'neg';
+      cmpEl.style.display = 'flex';
+      cmpEl.innerHTML =
+        `<span>Toi : <strong class="${diffPct >= 0 ? 'pos' : 'neg'}">${fmtPct(diffPct)}</strong> · CAC 40 : <strong>${fmtPct(p.cacPct)}</strong></span>` +
+        `<strong class="${vCls}">${verdict} (${fmtPct(ecart)})</strong>`;
+    } else {
+      cmpEl.style.display = 'none';
+    }
+  }
+
+  function idxFromClientX(clientX) {
+    const rect = svg.getBoundingClientRect();
+    const relX = ((clientX - rect.left) / rect.width) * W;
+    const ratio = Math.max(0, Math.min(1, (relX - left) / (right - left)));
+    return Math.round(ratio * (pts.length - 1));
+  }
+
+  scrub.addEventListener('pointerdown', e => {
+    scrub.setPointerCapture(e.pointerId);
+    showPoint(idxFromClientX(e.clientX));
+  });
+  scrub.addEventListener('pointermove', e => {
+    if (e.buttons > 0 || e.pointerType === 'touch') showPoint(idxFromClientX(e.clientX));
+  });
+
+  showPoint(pts.length - 1);
+
+  if (slice.isReal) {
+    capEl.textContent = 'Tes vrais relevés enregistrés depuis le 12 déc. 2026. Cette courbe s\'allonge automatiquement chaque dimanche à 18 h.';
+  } else {
+    capEl.textContent = 'Touche ou glisse sur la courbe pour explorer une date. Calculé sur les vrais cours de Bourse de tes 17 actions actuelles.';
+  }
+
+  renderMoversForPeriod();
+}
+
+function renderMoversForPeriod() {
+  const cfg = PERIOD_CONFIG[currentPeriod];
+  const field = cfg.stockField;
+  const meta = currentPeriod === 'suivi' ? 'Depuis ton achat' : cfg.label;
+  document.getElementById('moversMeta').textContent = meta;
+
+  const valid = DATA.actives.filter(a => a[field] !== null && a[field] !== undefined);
+  const hausses = valid.slice().sort((a, b) => b[field] - a[field]).slice(0, 3);
+  const baisses = valid.slice().sort((a, b) => a[field] - b[field]).slice(0, 3);
+
+  function fill(id, items) {
+    document.getElementById(id).innerHTML = items.map(it => {
+      const v = it[field];
+      const cls = v >= 0 ? 'pos' : 'neg';
+      return `
+        <button type="button" class="mover-item" data-open-stock="${esc(it.nom)}">
+          <span class="mover-name">${esc(it.nom_court)}</span>
+          <span class="mover-pct tnum ${cls}">${fmtPct(v)}</span>
+        </button>
+      `;
+    }).join('');
+  }
+  fill('topHausses', hausses);
+  fill('topBaisses', baisses);
+}
+
+if (!appInitialized) {
+  appInitialized = true;
+  document.getElementById('periodBar').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-period]');
+    if (!btn) return;
+    currentPeriod = btn.dataset.period;
+    document.querySelectorAll('#periodBar .period-btn').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    renderPeriodChart();
+  });
+
+  document.getElementById('btnCompareCac').addEventListener('click', function () {
+    compareCac = !compareCac;
+    this.setAttribute('aria-pressed', compareCac ? 'true' : 'false');
+    renderPeriodChart();
+  });
+
+  document.getElementById('btnScopeMode').addEventListener('click', function () {
+    actionsOnly = !actionsOnly;
+    this.setAttribute('aria-pressed', actionsOnly ? 'true' : 'false');
+    renderPeriodChart();
+  });
+}
+
+renderPeriodChart();
+
+/* Répartition par grands thèmes */
+document.getElementById('themesList').innerHTML = (DATA.themes || []).map(t => {
+  const partFr = String(t.part_pct).replace('.', ',');
+  return `
+    <button type="button" class="theme-row" data-filter-theme="${esc(t.nom)}">
+      <div class="theme-top">
+        <span class="theme-name">${esc(t.nom)} <span class="muted" style="font-weight:400;">(${t.nb})</span></span>
+        <span class="theme-val tnum">${eurRoundFmt.format(t.montant)} · ${partFr}\u00A0%</span>
+      </div>
+      <div class="theme-track" aria-hidden="true">
+        <div class="theme-fill" style="width:${Math.max(4, t.part_pct)}%"></div>
+      </div>
+    </button>
+  `;
+}).join('');
+
+/* Points clés */
+document.getElementById('pointsClesBox').innerHTML = (DATA.hebdo.points_cles || []).map(p => {
+  const toneCls = p.ton === 'pos' ? 'pill-pos' : (p.ton === 'warn' ? 'pill-warn' : 'pill-muted');
+  return `
+    <div class="info-row">
+      <div class="info-top">
+        <span class="pill ${toneCls}" style="font-size:11.5px;padding:2px 8px;">${esc(p.badge)}</span>
+        <h3 class="info-title">${esc(p.titre)}</h3>
+      </div>
+      <p class="info-desc">${esc(p.texte)}</p>
+    </div>
+  `;
+}).join('');
+
+/* Onglet Actions : filtres, recherche, horizon, tri */
+const stockListEl = document.getElementById('stockList');
+const filterStatusEl = document.getElementById('filterStatus');
+const searchInput = document.getElementById('stockSearch');
+const searchClear = document.getElementById('searchClear');
+const themeBanner = document.getElementById('themeBanner');
+const themeBannerText = document.getElementById('themeBannerText');
+
+function stockMetricForHorizon(a, h) {
+  if (h === 'achat') return { pct: a.perf_pct, label: fmtEur(a.pmv, true) + ' (' + fmtPct(a.perf_pct) + ')' };
+  const map = { '1s': ['var_1s', '7\u00A0j'], '1m': ['var_1m', '1\u00A0mois'], '3m': ['var_3m', '3\u00A0mois'], '6m': ['var_6m', '6\u00A0mois'], '1a': ['var_1a', '1\u00A0an'] };
+  const [field, tag] = map[h];
+  const v = a[field];
+  return { pct: v, label: `${tag}\u00A0: ${fmtPct(v)}` };
+}
+
+function renderStocks() {
+  let list = DATA.actives.slice();
+  if (currentFilter !== 'all') list = list.filter(a => a.categorie === currentFilter);
+  if (currentTheme) list = list.filter(a => a.theme === currentTheme);
+  if (currentQuery) {
+    const q = currentQuery.toLowerCase();
+    list = list.filter(a =>
+      a.nom_court.toLowerCase().includes(q) ||
+      a.nom.toLowerCase().includes(q) ||
+      a.secteur.toLowerCase().includes(q) ||
+      a.theme.toLowerCase().includes(q)
+    );
+  }
+
+  if (currentSort === 'valo') list.sort((a, b) => b.valorisation - a.valorisation);
+  else if (currentSort === 'perf') list.sort((a, b) => (stockMetricForHorizon(b, currentHorizon).pct ?? -999) - (stockMetricForHorizon(a, currentHorizon).pct ?? -999));
+  else if (currentSort === 'nom') list.sort((a, b) => a.nom_court.localeCompare(b.nom_court, 'fr'));
+
+  document.getElementById('actionsCount').textContent = `${list.length} sur ${DATA.actives.length}`;
+
+  if (currentTheme) {
+    themeBanner.classList.add('visible');
+    themeBannerText.textContent = `Domaine : ${currentTheme}`;
+  } else {
+    themeBanner.classList.remove('visible');
+  }
+
+  if (!list.length) {
+    stockListEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--muted-foreground);">Aucune action ne correspond à ce filtre.</div>`;
+    return;
+  }
+
+  stockListEl.innerHTML = list.map(a => {
+    const ci = catInfo(a.categorie);
+    const m = stockMetricForHorizon(a, currentHorizon);
+    const gainCls = (m.pct ?? 0) >= 0 ? 'pos' : 'neg';
+    const subExtra = currentHorizon === 'achat' && a.var_1a !== null
+      ? ` · <span style="white-space:nowrap;">1\u00A0an\u00A0: ${fmtPct(a.var_1a)}</span>`
+      : ` · <span style="white-space:nowrap;">Achat\u00A0: ${fmtPct(a.perf_pct)}</span>`;
+    return `
+      <button type="button" class="stock-row" data-open-stock="${esc(a.nom)}">
+        <div class="stock-left">
+          <div class="stock-name-line">
+            <span class="stock-name">${esc(a.nom_court)}</span>
+            <span class="advice-tag ${ci.cls}">${esc(ci.short)}</span>
+          </div>
+          <div class="stock-sub tnum">${a.quantite}\u00A0act. · ${esc(a.secteur)}${subExtra}</div>
+        </div>
+        <div class="stock-right">
+          <div class="stock-val tnum">${fmtEur(a.valorisation)}</div>
+          <div class="stock-gain tnum ${gainCls}">${m.label}</div>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+if (!window._actionsBound) {
+  window._actionsBound = true;
+  document.getElementById('filterBar').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll('#filterBar .chip').forEach(c => c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'));
+    renderStocks();
+    filterStatusEl.textContent = `${document.getElementById('actionsCount').textContent} actions affichées`;
+  });
+
+  document.getElementById('horizonSelect').addEventListener('change', e => {
+    currentHorizon = e.target.value;
+    renderStocks();
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    currentSort = e.target.value;
+    renderStocks();
+  });
+
+  searchInput.addEventListener('input', () => {
+    currentQuery = searchInput.value.trim();
+    searchClear.classList.toggle('visible', currentQuery.length > 0);
+    renderStocks();
+  });
+
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    currentQuery = '';
+    searchClear.classList.remove('visible');
+    searchInput.focus();
+    renderStocks();
+  });
+
+  document.getElementById('clearThemeBtn').addEventListener('click', () => {
+    currentTheme = '';
+    renderStocks();
+  });
+
+  document.getElementById('themesList').addEventListener('click', e => {
+    const row = e.target.closest('[data-filter-theme]');
+    if (!row) return;
+    currentTheme = row.dataset.filterTheme;
+    renderStocks();
+    activateTab('actions');
+  });
+}
+
+renderStocks();
+
+/* Petites lignes anciennes */
+document.getElementById('zombiesSummary').textContent =
+  `Anciennes petites lignes (${DATA.zombies.length} · ${eurRoundFmt.format(s.valo_zombies)})`;
+document.getElementById('zombiesList').innerHTML = DATA.zombies.map(z => `
+  <div class="zombie-row">
+    <div>
+      <strong>${esc(z.nom_court)}</strong>
+      <span class="muted" style="font-size:12.5px;display:block;">${z.quantite}\u00A0titres</span>
+    </div>
+    <div style="text-align:end;" class="tnum">
+      <strong>${fmtEur(z.valorisation)}</strong>
+      <span class="neg" style="font-size:12.5px;display:block;">${fmtPct(z.perf_pct)}</span>
+    </div>
+  </div>
+`).join('');
+
+/* Onglet Ordres */
+const totalAchats = DATA.ordres_achats.reduce((acc, o) => acc + o.montant, 0);
+const totalVentes = DATA.ordres_ventes.reduce((acc, o) => acc + o.montant, 0);
+
+document.getElementById('orderSummaryGrid').innerHTML = `
+  <div class="order-stat">
+    <span>Dispo libre</span>
+    <strong class="tnum pos">${eurRoundFmt.format(s.especes_dispo)}</strong>
+  </div>
+  <div class="order-stat">
+    <span>Achats en attente</span>
+    <strong class="tnum">${eurRoundFmt.format(s.especes_reservees)}</strong>
+  </div>
+  <div class="order-stat">
+    <span>Ventes potentielles</span>
+    <strong class="tnum">${eurRoundFmt.format(totalVentes)}</strong>
+  </div>
+`;
+
+function renderOrders(containerId, items, verb) {
+  const box = document.getElementById(containerId);
+  if (!items.length) {
+    box.innerHTML = `<div class="card"><p class="muted" style="margin:0;">Aucun ordre en cours.</p></div>`;
+    return;
+  }
+  box.innerHTML = items.map(o => {
+    const pillCls = o.statut_ton === 'spark' ? 'pill-pos' : (o.statut_ton === 'warn' ? 'pill-warn' : 'pill-muted');
+    return `
+      <div class="order-card">
+        <div class="order-top">
+          <div>
+            <h3 class="order-title">${esc(o.nom_court)}</h3>
+            <p class="order-sub tnum">${verb} ${o.quantite}\u00A0act. à <strong>${fmtPrix(o.limite)}</strong> (${eurRoundFmt.format(o.montant)})</p>
+          </div>
+          <span class="pill ${pillCls}" style="font-size:12px;">${esc(o.statut_simple)}</span>
+        </div>
+        <div class="order-meter" aria-hidden="true">
+          <div class="order-meter-fill ${o.statut_ton}" style="width:${o.proximite}%"></div>
+        </div>
+        <div class="order-foot tnum">
+          <span>Cours actuel : <strong>${fmtPrix(o.cours)}</strong> (${fmtPct(o.ecart_pct)})</span>
+          <span>Valable jusqu'au ${esc(o.fin_validite)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('achatsTotal').textContent = `${DATA.ordres_achats.length} ordres · ${eurRoundFmt.format(totalAchats)}`;
+document.getElementById('ventesTotal').textContent = `${DATA.ordres_ventes.length} ordres · ${eurRoundFmt.format(totalVentes)}`;
+renderOrders('achatsList', DATA.ordres_achats, 'Acheter');
+renderOrders('ventesList', DATA.ordres_ventes, 'Vendre');
+
+/* Onglet Bilan : météo, priorités, prochains rendez-vous */
+document.getElementById('bilanTitre').textContent = DATA.hebdo.titre;
+document.getElementById('bilanMeteo').textContent = DATA.hebdo.phrase_meteo;
+document.getElementById('prioritesList').innerHTML = (DATA.hebdo.priorites || []).map((txt, i) => `
+  <li class="priority-item">
+    <span class="priority-num" aria-hidden="true">${i + 1}</span>
+    <p class="priority-text">${esc(txt)}</p>
+  </li>
+`).join('');
+
+const rdvList = document.getElementById('rdvList');
+const rdvs = DATA.hebdo.prochains_rdv || [];
+rdvList.innerHTML = rdvs.length ? rdvs.map(r => {
+  const pillCls = r.type === 'Dividende' ? 'pill-pos' : 'pill-muted';
+  return `
+    <div class="rdv-row">
+      <div class="rdv-date tnum">${esc(r.date_label)}</div>
+      <div class="rdv-body">
+        <div class="rdv-head">
+          <span class="rdv-title">${esc(r.valeur)}</span>
+          <span class="pill ${pillCls}" style="font-size:11px;padding:2px 7px;">${esc(r.type)}</span>
+        </div>
+        <p class="rdv-detail">${esc(r.detail)}</p>
+      </div>
+    </div>
+  `;
+}).join('') : `<p class="muted" style="margin:0;">Aucun rendez-vous majeur annoncé dans les prochains mois.</p>`;
+} /* fin renderAppData */
+
+/* Mini-courbe 1 an dans la fiche détaillée avec ligne de PRU */
+function renderStockMiniChart(stock) {
+  const box = document.getElementById('sheetChartBox');
+  const pts = stock.courbe_1a || [];
+  if (pts.length < 2) {
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = 'block';
+  const vals = pts.map(p => p[1]);
+  const allV = vals.concat([stock.pru]);
+  const minV = Math.min(...allV);
+  const maxV = Math.max(...allV);
+  const pad = Math.max((maxV - minV) * 0.14, 0.5);
+  const lo = minV - pad, hi = maxV + pad;
+  const W = 320, H = 96, left = 4, right = 316, top = 8, bottom = 78;
+  const stepX = (right - left) / (pts.length - 1);
+
+  const path = pts.map((p, i) => {
+    const x = left + i * stepX;
+    const y = bottom - ((p[1] - lo) / (hi - lo || 1)) * (bottom - top);
+    return (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }).join(' ');
+
+  const pruY = bottom - ((stock.pru - lo) / (hi - lo || 1)) * (bottom - top);
+  const lastY = bottom - ((vals[vals.length - 1] - lo) / (hi - lo || 1)) * (bottom - top);
+  const lineCol = stock.pmv >= 0 ? 'var(--pos)' : 'var(--neg)';
+
+  box.innerHTML = `
+    <div class="sheet-chart-legend tnum">
+      <span>Évolution sur 1 an (${esc(pts[0][0])} à ${esc(pts[pts.length - 1][0])})</span>
+      <span>Ligne pointillée : ton prix d'achat (${fmtPrix(stock.pru)})</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Courbe sur 1 an de ${esc(stock.nom_court)} comparée au prix moyen d'achat">
+      <line x1="${left}" y1="${pruY.toFixed(1)}" x2="${right}" y2="${pruY.toFixed(1)}" stroke="var(--muted-foreground)" stroke-dasharray="4 4" stroke-width="1.3"/>
+      <path d="${path}" fill="none" stroke="${lineCol}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${right}" cy="${lastY.toFixed(1)}" r="4" fill="${lineCol}"/>
+      <text x="${left}" y="${H - 2}" fill="var(--muted-foreground)" font-size="10.5" font-family="var(--sans)">Bas 1 an : ${fmtPrix(Math.min(...vals))}</text>
+      <text x="${right}" y="${H - 2}" text-anchor="end" fill="var(--muted-foreground)" font-size="10.5" font-family="var(--sans)">Haut 1 an : ${fmtPrix(Math.max(...vals))}</text>
+    </svg>
+  `;
+}
+
+/* Fiche détaillée (bottom sheet) */
+const backdrop = document.getElementById('sheetBackdrop');
+const dialog = document.getElementById('sheetDialog');
+const appShell = document.getElementById('appShell');
+let lastTrigger = null;
+
+function openStockSheet(nom, trigger) {
+  const stock = DATA.actives.find(a => a.nom === nom);
+  if (!stock) return;
+  lastTrigger = trigger || document.activeElement;
+
+  const ci = catInfo(stock.categorie);
+  const poidsFr = String(stock.poids_pct).replace('.', ',');
+  document.getElementById('sheetTitle').textContent = stock.nom_court;
+  document.getElementById('sheetSub').textContent = `${stock.secteur} · ${stock.quantite}\u00A0actions (${poidsFr}\u00A0% de tes actions)`;
+  const pill = document.getElementById('sheetCatPill');
+  pill.textContent = ci.label;
+  pill.className = 'pill ' + ci.cls;
+
+  renderStockMiniChart(stock);
+
+  const horizons = [
+    ['7\u00A0j', stock.var_1s],
+    ['1\u00A0mois', stock.var_1m],
+    ['3\u00A0mois', stock.var_3m],
+    ['1\u00A0an', stock.var_1a]
+  ];
+  document.getElementById('sheetHorizons').innerHTML = horizons.map(([lbl, val]) => {
+    const cls = val === null || val === undefined ? 'muted' : (val >= 0 ? 'pos' : 'neg');
+    return `<div class="horizon-cell"><span>${lbl}</span><strong class="tnum ${cls}">${fmtPct(val)}</strong></div>`;
+  }).join('');
+
+  const gainCls = stock.pmv >= 0 ? 'pos' : 'neg';
+  document.getElementById('sheetGrid').innerHTML = `
+    <div class="metric-box">
+      <div class="metric-box-label">Valeur aujourd'hui</div>
+      <div class="metric-box-val tnum">${fmtEur(stock.valorisation)}</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-box-label">Somme investie</div>
+      <div class="metric-box-val tnum">${fmtEur(stock.cout)}</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-box-label">Gain / perte total</div>
+      <div class="metric-box-val tnum ${gainCls}">${fmtEur(stock.pmv, true)} (${fmtPct(stock.perf_pct)})</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-box-label">Cours / Prix moyen</div>
+      <div class="metric-box-val tnum">${fmtPrix(stock.cours)} <span class="muted" style="font-weight:500;font-size:13px;">/ ${fmtPrix(stock.pru)}</span></div>
+    </div>
+  `;
+
+  document.getElementById('sheetAdvice').innerHTML = `
+    <strong style="font-size:14px;">En résumé</strong>
+    <p>${esc(stock.resume_simple)}</p>
+  `;
+
+  document.getElementById('sheetReperes').innerHTML = `
+    <div class="repere-item">
+      <span>Zone d'achat</span>
+      <strong class="tnum">${esc(nbspUnit(stock.achat_cible))}</strong>
+    </div>
+    <div class="repere-item">
+      <span>Objectif</span>
+      <strong class="tnum">${esc(nbspUnit(stock.objectif))}</strong>
+    </div>
+    <div class="repere-item">
+      <span>Seuil prudence</span>
+      <strong class="tnum">${esc(nbspUnit(stock.prudence))}</strong>
+    </div>
+  `;
+
+  const ordBox = document.getElementById('sheetOrders');
+  if (stock.ordres && stock.ordres.length) {
+    ordBox.innerHTML = `<div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--muted);font-size:13.5px;">` +
+      `<strong>Ordre en cours :</strong> ` +
+      stock.ordres.map(o => `${o.sens === 'ACHAT' ? 'Achat' : 'Vente'} de ${o.quantite}\u00A0act. à ${fmtPrix(o.limite)}`).join(' · ') +
+      `</div>`;
+  } else {
+    ordBox.innerHTML = '';
+  }
+
+  backdrop.hidden = false;
+  backdrop.classList.add('open');
+  appShell.setAttribute('inert', '');
+  dialog.focus();
+}
+
+function closeStockSheet() {
+  backdrop.classList.remove('open');
+  backdrop.hidden = true;
+  appShell.removeAttribute('inert');
+  if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+}
+
+document.addEventListener('click', e => {
+  const trigger = e.target.closest('[data-open-stock]');
+  if (trigger) openStockSheet(trigger.dataset.openStock, trigger);
+});
+
+document.getElementById('sheetCloseBtn').addEventListener('click', closeStockSheet);
+backdrop.addEventListener('click', e => { if (e.target === backdrop) closeStockSheet(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && backdrop.classList.contains('open')) closeStockSheet();
+});
+
+
+(function initPrivateWeb() {
+  const STORE_KEY = 'mon-pea-private-code-v1';
+  const overlay = document.getElementById('lockOverlay');
+  const form = document.getElementById('lockForm');
+  const input = document.getElementById('lockCodeInput');
+  const eyeBtn = document.getElementById('lockEyeBtn');
+  const remember = document.getElementById('lockRemember');
+  const errEl = document.getElementById('lockError');
+  const submitBtn = document.getElementById('lockSubmitBtn');
+  const lockBtn = document.getElementById('lockBtn');
+  let activeCode = null;
+  let lastVaultStamp = null;
+
+  lockBtn.style.display = 'inline-grid';
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function decryptVault(vault, code) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64ToBytes(vault.salt), iterations: vault.iter, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(vault.iv) },
+      aesKey,
+      b64ToBytes(vault.ct)
+    );
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  async function loadAndUnlock(code, silent = false) {
+    if (!silent) {
+      errEl.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Déchiffrement…';
+    }
+    try {
+      const resp = await fetch('vault.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) throw new Error('FETCH_ERR');
+      const vault = await resp.json();
+      const decrypted = await decryptVault(vault, code.trim());
+      activeCode = code.trim();
+      lastVaultStamp = vault.ts || null;
+      if (remember.checked) {
+        try { localStorage.setItem(STORE_KEY, activeCode); } catch {}
+      } else {
+        try { localStorage.removeItem(STORE_KEY); } catch {}
+      }
+      renderAppData(decrypted);
+      overlay.style.display = 'none';
+      input.value = '';
+      input.setAttribute('aria-invalid', 'false');
+    } catch (err) {
+      if (silent) {
+        try { localStorage.removeItem(STORE_KEY); } catch {}
+        overlay.style.display = 'flex';
+      } else {
+        input.setAttribute('aria-invalid', 'true');
+        errEl.textContent = err && err.message === 'FETCH_ERR'
+          ? 'Impossible de charger les données. Vérifie ta connexion Internet et réessaie.'
+          : 'Code incorrect. Vérifie les majuscules ou les tirets et réessaie.';
+        input.focus();
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Ouvrir mon PEA';
+    }
+  }
+
+  eyeBtn.addEventListener('click', () => {
+    input.type = input.type === 'password' ? 'text' : 'password';
+    input.focus();
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if (!val) {
+      input.setAttribute('aria-invalid', 'true');
+      errEl.textContent = 'Saisis ton code d\'accès pour continuer.';
+      input.focus();
+      return;
+    }
+    loadAndUnlock(val, false);
+  });
+
+  lockBtn.addEventListener('click', () => {
+    activeCode = null;
+    try { localStorage.removeItem(STORE_KEY); } catch {}
+    overlay.style.display = 'flex';
+    errEl.textContent = '';
+    input.value = '';
+    input.focus();
+  });
+
+  // Rafraîchissement automatique au retour sur l'application (après le bilan du dimanche)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && activeCode) {
+      fetch('vault.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(v => {
+          if (v && v.ts && v.ts !== lastVaultStamp) loadAndUnlock(activeCode, true);
+        })
+        .catch(() => {});
+    }
+  });
+
+  let savedCode = null;
+  try { savedCode = localStorage.getItem(STORE_KEY); } catch {}
+  if (savedCode) {
+    loadAndUnlock(savedCode, true);
+  } else {
+    setTimeout(() => input.focus(), 60);
+  }
+})();
+
+</script>
+</body>
+</html>
