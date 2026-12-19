@@ -207,12 +207,12 @@ main { flex: 1; padding: 18px 18px calc(92px + env(safe-area-inset-bottom)); }
 /* Sélecteur de période segmenté */
 .period-bar {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
   background: var(--muted);
   padding: 4px;
   border-radius: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .period-btn {
@@ -222,10 +222,10 @@ main { flex: 1; padding: 18px 18px calc(92px + env(safe-area-inset-bottom)); }
   background: transparent;
   color: var(--muted-foreground);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  padding: 4px 2px;
+  padding: 4px 1px;
   white-space: nowrap;
   transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
 }
@@ -235,6 +235,69 @@ main { flex: 1; padding: 18px 18px calc(92px + env(safe-area-inset-bottom)); }
   color: var(--foreground);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
+
+/* Bascule claire Bourse seule vs Total avec dépôts */
+.mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--muted);
+  padding: 3px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.mode-btn {
+  min-height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.mode-btn[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Décomposition claire Bourse vs Dépôts */
+.split-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--muted);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.split-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.split-key { font-size: 11.5px; color: var(--muted-foreground); font-weight: 500; }
+.split-val { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+
+/* Indicateur temps réel & bouton rafraîchir */
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pos);
+  margin-right: 5px;
+  vertical-align: middle;
+  box-shadow: 0 0 0 3px var(--pos-bg);
+}
+@keyframes spinAnim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.icon-btn.loading svg { animation: spinAnim 0.8s linear infinite; }
 
 /* Options sous la courbe */
 .chart-options {
@@ -660,6 +723,11 @@ details.disclosure[open] .chevron { transform: rotate(180deg); }
       </div>
     </div>
     <div class="header-actions">
+      <button type="button" class="icon-btn" id="refreshBtn" aria-label="Actualiser les cours" style="display:none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
       <button type="button" class="icon-btn" id="lockBtn" aria-label="Verrouiller l'application" style="display:none">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
@@ -700,12 +768,18 @@ details.disclosure[open] .chevron { transform: rotate(180deg); }
         </div>
         <div class="card">
           <div class="period-bar" role="group" aria-label="Choisir la période d'évolution" id="periodBar">
+            <button type="button" class="period-btn" data-period="1j" aria-pressed="false">Jour</button>
             <button type="button" class="period-btn" data-period="1s" aria-pressed="false">7 j</button>
-            <button type="button" class="period-btn" data-period="1m" aria-pressed="false">1 mois</button>
-            <button type="button" class="period-btn" data-period="3m" aria-pressed="false">3 mois</button>
-            <button type="button" class="period-btn" data-period="6m" aria-pressed="false">6 mois</button>
+            <button type="button" class="period-btn" data-period="1m" aria-pressed="false">1 m</button>
+            <button type="button" class="period-btn" data-period="3m" aria-pressed="false">3 m</button>
+            <button type="button" class="period-btn" data-period="6m" aria-pressed="false">6 m</button>
             <button type="button" class="period-btn" data-period="1a" aria-pressed="true">1 an</button>
             <button type="button" class="period-btn" data-period="suivi" aria-pressed="false">Suivi</button>
+          </div>
+
+          <div class="mode-switch" role="group" aria-label="Choisir le type d'évolution" id="chartModeSwitch">
+            <button type="button" class="mode-btn" data-mode="bourse" aria-pressed="true">Prix des actions seul</button>
+            <button type="button" class="mode-btn" data-mode="total" aria-pressed="false">Total PEA (avec dépôts)</button>
           </div>
 
           <div class="chart-header">
@@ -720,13 +794,12 @@ details.disclosure[open] .chevron { transform: rotate(180deg); }
 
           <svg class="chart-svg" id="valoChart" viewBox="0 0 360 148" role="img" aria-label="Courbe d'évolution du portefeuille"></svg>
 
+          <div class="split-card" id="chartSplitCard" style="display:none;"></div>
+
           <div class="chart-options" id="chartOptions">
             <button type="button" class="opt-toggle" id="btnCompareCac" aria-pressed="true">
               <span class="opt-dot" aria-hidden="true"></span>
               Comparer au CAC 40
-            </button>
-            <button type="button" class="opt-toggle" id="btnScopeMode" aria-pressed="false">
-              Actions seules
             </button>
           </div>
 
@@ -805,6 +878,7 @@ details.disclosure[open] .chevron { transform: rotate(180deg); }
             <label for="horizonSelect">Performance affichée</label>
             <select id="horizonSelect" class="sort-select">
               <option value="achat">Depuis ton achat</option>
+              <option value="jour">Aujourd'hui (séance)</option>
               <option value="1s">Sur 7 jours</option>
               <option value="1m">Sur 1 mois</option>
               <option value="3m">Sur 3 mois</option>
@@ -1108,21 +1182,287 @@ let currentTheme = '';
 let currentHorizon = 'achat';
 let currentSort = 'valo';
 let currentQuery = '';
+let currentPeriod = '1a';
+let compareCac = true;
+let chartMode = 'bourse'; /* 'bourse' = prix des actions seul (hors dépôts), 'total' = valeur totale PEA avec dépôts */
+
+/* Fusionne les cours en direct chiffrés (live.json) dans le portefeuille de base */
+function mergeLiveQuotes(baseData, live) {
+  if (!live || !live.quotes) return baseData;
+  const d = JSON.parse(JSON.stringify(baseData));
+  const quotes = live.quotes || {};
+  const intraday = live.intraday || {};
+  const s = d.synthese;
+
+  let totalTitres = 0;
+  let totalActives = 0;
+  let totalCoutActives = 0;
+  let totalPmvActives = 0;
+  let totalValoZombies = 0;
+  let totalPmvZombies = 0;
+  let gainJourEur = 0;
+  let baseJourEur = 0;
+
+  function applyQuoteToList(list, isActive) {
+    list.forEach(item => {
+      const q = item.ticker_yahoo ? quotes[item.ticker_yahoo] : null;
+      if (q && typeof q.price === 'number' && q.price > 0) {
+        const px = q.price;
+        const prev = (typeof q.prev === 'number' && q.prev > 0) ? q.prev : px;
+        item.cours = px < 20 ? Math.round(px * 1000) / 1000 : Math.round(px * 100) / 100;
+        item.valorisation = Math.round(item.quantite * px * 100) / 100;
+        item.pmv = Math.round((item.valorisation - item.cout) * 100) / 100;
+        item.perf_pct = item.pru > 0 ? Math.round(((px - item.pru) / item.pru) * 10000) / 100 : 0;
+        item.var_jour = typeof q.chg_pct === 'number'
+          ? Math.round(q.chg_pct * 100) / 100
+          : (prev > 0 ? Math.round(((px - prev) / prev) * 10000) / 100 : 0);
+        item.gain_jour_eur = Math.round(item.quantite * (px - prev) * 100) / 100;
+        if (isActive) {
+          gainJourEur += item.quantite * (px - prev);
+          baseJourEur += item.quantite * prev;
+        }
+      }
+      totalTitres += item.valorisation;
+      if (isActive) {
+        totalActives += item.valorisation;
+        totalCoutActives += item.cout;
+        totalPmvActives += item.pmv;
+      } else {
+        totalValoZombies += item.valorisation;
+        totalPmvZombies += item.pmv;
+      }
+    });
+  }
+
+  applyQuoteToList(d.actives, true);
+  applyQuoteToList(d.zombies, false);
+
+  totalTitres = Math.round(totalTitres * 100) / 100;
+  totalActives = Math.round(totalActives * 100) / 100;
+  totalValoZombies = Math.round(totalValoZombies * 100) / 100;
+  totalPmvActives = Math.round(totalPmvActives * 100) / 100;
+  totalPmvZombies = Math.round(totalPmvZombies * 100) / 100;
+
+  d.actives.forEach(a => { a.poids_pct = totalTitres > 0 ? Math.round((a.valorisation / totalTitres) * 1000) / 10 : 0; });
+  d.zombies.forEach(z => { z.poids_pct = totalTitres > 0 ? Math.round((z.valorisation / totalTitres) * 1000) / 10 : 0; });
+  d.actives.sort((a, b) => b.valorisation - a.valorisation);
+
+  /* Recalcul des grands thèmes */
+  const themeMap = {};
+  d.actives.forEach(a => {
+    if (!themeMap[a.theme]) themeMap[a.theme] = { nom: a.theme, montant: 0, nb: 0, pmv: 0 };
+    themeMap[a.theme].montant += a.valorisation;
+    themeMap[a.theme].pmv += a.pmv;
+    themeMap[a.theme].nb += 1;
+  });
+  d.themes = Object.values(themeMap).sort((a, b) => b.montant - a.montant).map(t => ({
+    nom: t.nom,
+    nb: t.nb,
+    montant: Math.round(t.montant * 100) / 100,
+    pmv: Math.round(t.pmv * 100) / 100,
+    part_pct: totalActives > 0 ? Math.round((t.montant / totalActives) * 1000) / 10 : 0
+  }));
+
+  const valoTotale = Math.round((totalTitres + s.especes_total) * 100) / 100;
+  const pmvGlobale = Math.round((totalPmvActives + totalPmvZombies) * 100) / 100;
+  s.total_titres = totalTitres;
+  s.total_actives = totalActives;
+  s.valo_zombies = totalValoZombies;
+  s.valorisation_totale = valoTotale;
+  s.pmv_actives = totalPmvActives;
+  s.pmv_zombies = totalPmvZombies;
+  s.pmv_globale = pmvGlobale;
+  s.perf_actives_pct = totalCoutActives > 0 ? Math.round((totalPmvActives / totalCoutActives) * 1000) / 10 : 0;
+  s.gain_jour_eur = Math.round(gainJourEur * 100) / 100;
+  s.var_jour_pct = baseJourEur > 0 ? Math.round((gainJourEur / baseJourEur) * 10000) / 100 : 0;
+  s.part_actions_pct = valoTotale > 0 ? Math.round((totalTitres / valoTotale) * 1000) / 10 : 0;
+  s.part_dispo_pct = valoTotale > 0 ? Math.round((s.especes_dispo / valoTotale) * 1000) / 10 : 0;
+  s.part_reserve_pct = valoTotale > 0 ? Math.round((s.especes_reservees / valoTotale) * 1000) / 10 : 0;
+
+  /* Mise à jour des ordres en cours */
+  function updateOrders(arr) {
+    arr.forEach(o => {
+      const q = o.ticker_yahoo ? quotes[o.ticker_yahoo] : null;
+      if (q && typeof q.price === 'number' && q.price > 0) {
+        const px = q.price;
+        o.cours = px < 20 ? Math.round(px * 1000) / 1000 : Math.round(px * 100) / 100;
+        const ecart = ((o.limite - px) / px) * 100;
+        o.ecart_pct = Math.round(ecart * 10) / 10;
+        const absE = Math.abs(ecart);
+        o.proximite = Math.max(8, Math.min(100, Math.round(100 - Math.min(absE, 25) * 3.6)));
+        if (absE <= 3.5) { o.statut_simple = 'Tout proche'; o.statut_ton = 'spark'; }
+        else if (absE <= 7.0) { o.statut_simple = 'À surveiller'; o.statut_ton = 'warn'; }
+        else { o.statut_simple = 'En attente'; o.statut_ton = 'neutral'; }
+      }
+    });
+    arr.sort((a, b) => Math.abs(a.ecart_pct) - Math.abs(b.ecart_pct));
+  }
+  updateOrders(d.ordres_achats);
+  updateOrders(d.ordres_ventes);
+
+  /* Construire la courbe intraday (onglet Jour) à partir des barres 15 min */
+  const times = Array.isArray(live.intraday_times) ? live.intraday_times : [];
+  if (times.length >= 2) {
+    const actionsSeries = [];
+    const totalSeries = [];
+    const cacSeries = [];
+    const lastPx = {};
+    d.actives.forEach(a => {
+      const q = a.ticker_yahoo ? quotes[a.ticker_yahoo] : null;
+      lastPx[a.nom] = (q && q.prev > 0) ? q.prev : a.cours;
+    });
+    const cacIntra = intraday['^FCHI'] || {};
+    let lastCac = (quotes['^FCHI'] && quotes['^FCHI'].prev > 0) ? quotes['^FCHI'].prev : null;
+
+    /* Point de départ = clôture veille (référence 0 % de la séance) */
+    const startLabels = ['Veille'];
+    let startAct = 0;
+    d.actives.forEach(a => { startAct += a.quantite * lastPx[a.nom]; });
+    actionsSeries.push(Math.round(startAct * 100) / 100);
+    totalSeries.push(Math.round((startAct + totalValoZombies + s.especes_total) * 100) / 100);
+    cacSeries.push(lastCac);
+
+    times.forEach(tm => {
+      let tot = 0;
+      d.actives.forEach(a => {
+        const seriesT = a.ticker_yahoo ? intraday[a.ticker_yahoo] : null;
+        if (seriesT && typeof seriesT[tm] === 'number') lastPx[a.nom] = seriesT[tm];
+        tot += a.quantite * lastPx[a.nom];
+      });
+      if (typeof cacIntra[tm] === 'number') lastCac = cacIntra[tm];
+      startLabels.push(tm);
+      actionsSeries.push(Math.round(tot * 100) / 100);
+      totalSeries.push(Math.round((tot + totalValoZombies + s.especes_total) * 100) / 100);
+      cacSeries.push(lastCac);
+    });
+
+    /* Dernier point aligné sur le cours le plus récent */
+    actionsSeries[actionsSeries.length - 1] = totalActives;
+    totalSeries[totalSeries.length - 1] = valoTotale;
+    if (quotes['^FCHI'] && quotes['^FCHI'].price > 0) cacSeries[cacSeries.length - 1] = quotes['^FCHI'].price;
+
+    d.serie_jour = {
+      session_label: live.session_label || live.date_paris || 'Séance du jour',
+      labels: startLabels,
+      actions: actionsSeries,
+      total: totalSeries,
+      cac40: cacSeries
+    };
+  }
+
+  /* Mettre à jour le dernier point de la série 1 an avec le live */
+  const s1 = d.serie_1an;
+  const sessionDate = live.session_date || '';
+  if (s1 && s1.dates && s1.dates.length) {
+    const lastIdx = s1.dates.length - 1;
+    const cacLive = (quotes['^FCHI'] && quotes['^FCHI'].price > 0) ? quotes['^FCHI'].price : s1.cac40[lastIdx];
+    if (sessionDate && sessionDate > s1.dates[lastIdx]) {
+      s1.dates.push(sessionDate);
+      s1.labels.push(live.session_label || live.date_paris || sessionDate);
+      s1.actions.push(totalActives);
+      s1.total.push(valoTotale);
+      s1.cac40.push(cacLive);
+    } else {
+      s1.actions[lastIdx] = totalActives;
+      s1.total[lastIdx] = valoTotale;
+      if (cacLive) s1.cac40[lastIdx] = cacLive;
+    }
+  }
+
+  /* Enrichir l'historique réel avec les clôtures quotidiennes automatiques du robot */
+  if (Array.isArray(d.historique) && d.historique.length) {
+    const lastBaseDate = d.historique[d.historique.length - 1].date;
+    const baseApports = d.historique[d.historique.length - 1].apports_cumules || 0;
+    const dailyHist = Array.isArray(live.daily_history) ? live.daily_history : [];
+    dailyHist.forEach(dh => {
+      if (!dh || !dh.date || dh.date <= lastBaseDate || !dh.prices) return;
+      let dayTitres = 0;
+      d.actives.forEach(a => {
+        const px = a.ticker_yahoo && dh.prices[a.ticker_yahoo] ? dh.prices[a.ticker_yahoo] : a.cours;
+        dayTitres += a.quantite * px;
+      });
+      dayTitres += totalValoZombies;
+      dayTitres = Math.round(dayTitres * 100) / 100;
+      const dayTotal = Math.round((dayTitres + s.especes_total) * 100) / 100;
+      const existIdx = d.historique.findIndex(r => r.date === dh.date);
+      const snap = {
+        date: dh.date,
+        label: dh.label || dh.date,
+        valorisation_totale: dayTotal,
+        total_titres: dayTitres,
+        especes_total: s.especes_total,
+        pmv_latente: Math.round((dayTitres - totalCoutActives) * 100) / 100,
+        apports_cumules: baseApports,
+        evenement: 'Cours du jour (suivi auto)'
+      };
+      if (existIdx >= 0) d.historique[existIdx] = snap;
+      else d.historique.push(snap);
+    });
+    if (sessionDate && sessionDate >= lastBaseDate) {
+      const existIdx = d.historique.findIndex(r => r.date === sessionDate);
+      const liveSnap = {
+        date: sessionDate,
+        label: live.session_label || live.date_paris || sessionDate,
+        valorisation_totale: valoTotale,
+        total_titres: totalTitres,
+        especes_total: s.especes_total,
+        pmv_latente: pmvGlobale,
+        apports_cumules: baseApports,
+        evenement: live.marche_ouvert ? `En direct (${live.heure_paris})` : `Clôture (${live.heure_paris})`
+      };
+      if (existIdx >= 0) {
+        if (d.historique[existIdx].evenement && !d.historique[existIdx].evenement.startsWith('En direct') && !d.historique[existIdx].evenement.startsWith('Clôture') && !d.historique[existIdx].evenement.startsWith('Cours du jour')) {
+          liveSnap.evenement = d.historique[existIdx].evenement;
+        }
+        d.historique[existIdx] = liveSnap;
+      } else {
+        d.historique.push(liveSnap);
+      }
+    }
+    d.historique.sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  d.live_meta = {
+    heure_paris: live.heure_paris || '',
+    date_paris: live.date_paris || '',
+    session_label: live.session_label || '',
+    marche_ouvert: !!live.marche_ouvert,
+    updated_at: live.updated_at || ''
+  };
+  return d;
+}
 
 /* Héro Résumé */
 function renderAppData(newData) {
 DATA = newData;
 const s = DATA.synthese;
-document.getElementById('topDate').textContent = 'À jour au ' + DATA.date_mise_a_jour;
+const topDateEl = document.getElementById('topDate');
+if (DATA.live_meta && DATA.live_meta.heure_paris) {
+  if (DATA.live_meta.marche_ouvert) {
+    topDateEl.innerHTML = `<span class="live-dot" aria-hidden="true"></span>En direct · ${esc(DATA.live_meta.heure_paris)}`;
+  } else {
+    topDateEl.textContent = `Clôture ${DATA.live_meta.session_label || DATA.date_mise_a_jour} · vérifié à ${DATA.live_meta.heure_paris}`;
+  }
+} else {
+  topDateEl.textContent = 'À jour au ' + DATA.date_mise_a_jour;
+}
 document.getElementById('heroTotal').textContent = fmtEur(s.valorisation_totale);
 
 const semCls = s.gain_semaine_eur >= 0 ? 'pill-pos' : 'pill-neg';
 const semArrow = s.gain_semaine_eur >= 0 ? '▲' : '▼';
 const pmvCls = s.pmv_globale >= 0 ? 'pill-pos' : 'pill-neg';
 
-document.getElementById('heroBadges').innerHTML =
-  `<span class="pill ${pmvCls} tnum">Bilan total : ${fmtEur(s.pmv_globale, true)}</span>` +
+let badgesHtml = '';
+if (s.gain_jour_eur !== null && s.gain_jour_eur !== undefined) {
+  const jCls = s.gain_jour_eur >= 0 ? 'pill-pos' : 'pill-neg';
+  const jArrow = s.gain_jour_eur >= 0 ? '▲' : '▼';
+  const jLbl = (DATA.live_meta && DATA.live_meta.marche_ouvert) ? 'Aujourd\'hui' : 'Dernière séance';
+  badgesHtml += `<span class="pill ${jCls} tnum">${jLbl} : ${jArrow} ${fmtEur(s.gain_jour_eur, true)} (${fmtPct(s.var_jour_pct)})</span>`;
+}
+badgesHtml +=
+  `<span class="pill ${pmvCls} tnum">Bilan Bourse : ${fmtEur(s.pmv_globale, true)}</span>` +
   `<span class="pill ${semCls} tnum">${semArrow} ${fmtEur(s.gain_semaine_eur, true)} (${fmtPct(s.var_semaine_pct)}) sur 7\u00A0j</span>`;
+document.getElementById('heroBadges').innerHTML = badgesHtml;
 
 document.getElementById('gainNote').innerHTML =
   `Tes <strong>${DATA.actives.length} actions actives</strong> gagnent <strong class="${s.pmv_actives >= 0 ? 'pos' : 'neg'} tnum">${fmtEur(s.pmv_actives, true)} (${fmtPct(s.perf_actives_pct)})</strong>.` +
@@ -1148,8 +1488,9 @@ document.getElementById('allocGrid').innerHTML = `
   </div>
 `;
 
-/* Courbe multi-horizons + CAC 40 + Top mouvements */
+/* Courbe multi-horizons + CAC 40 + distinction Bourse vs Dépôts */
 const PERIOD_CONFIG = {
+  '1j': { label: 'Séance du jour', bars: 0, stockField: 'var_jour' },
   '1s': { label: 'Sur 7 jours', bars: 6, stockField: 'var_1s' },
   '1m': { label: 'Sur 1 mois', bars: 22, stockField: 'var_1m' },
   '3m': { label: 'Sur 3 mois', bars: 64, stockField: 'var_3m' },
@@ -1158,34 +1499,88 @@ const PERIOD_CONFIG = {
   'suivi': { label: 'Suivi réel', bars: 0, stockField: 'perf_pct' }
 };
 
-let currentPeriod = '1a';
-let compareCac = true;
-let actionsOnly = false;
-
 function getPeriodSlice(period) {
+  const isBourseOnly = chartMode === 'bourse';
   const s1 = DATA.serie_1an || { dates: [], labels: [], actions: [], total: [], cac40: [] };
-  if (period === 'suivi' || !s1.dates.length) {
-    const h = DATA.historique || [];
+
+  if (period === '1j') {
+    const sj = DATA.serie_jour;
+    if (sj && sj.labels && sj.labels.length >= 2) {
+      return {
+        isReal: false,
+        isIntraday: true,
+        labels: sj.labels,
+        notes: sj.labels.map((l, idx) => idx === 0
+          ? 'Clôture précédente'
+          : `${sj.session_label} · ${isBourseOnly ? 'Actions seules' : 'PEA complet'}`),
+        values: isBourseOnly ? sj.actions : sj.total,
+        cac: sj.cac40 || [],
+        apportsDiff: 0,
+        bourseDiff: null
+      };
+    }
+    /* Repli si pas encore de données intraday (version hors-ligne) */
+    const n = s1.dates.length;
+    const take = Math.min(n, 2);
+    const start = Math.max(0, n - take);
     return {
-      isReal: true,
-      labels: h.map(x => x.label),
-      notes: h.map(x => x.evenement || 'Relevé hebdomadaire'),
-      values: h.map(x => actionsOnly ? x.total_titres : x.valorisation_totale),
-      cac: []
+      isReal: false,
+      isIntraday: true,
+      labels: s1.labels.slice(start),
+      notes: s1.labels.slice(start).map(() => isBourseOnly ? 'Actions seules' : 'PEA complet'),
+      values: (isBourseOnly ? s1.actions : s1.total).slice(start),
+      cac: s1.cac40.slice(start),
+      apportsDiff: 0,
+      bourseDiff: null
     };
   }
+
+  if (period === 'suivi' || !s1.dates.length) {
+    const h = DATA.historique || [];
+    const baseApp = h.length ? (h[0].apports_cumules || 0) : 0;
+    const lastApp = h.length ? (h[h.length - 1].apports_cumules || 0) : 0;
+    const apportsDiff = Math.round((lastApp - baseApp) * 100) / 100;
+    const values = h.map(x => {
+      const appDep = (x.apports_cumules || 0) - baseApp;
+      if (isBourseOnly) {
+        /* Neutralise les dépôts pour isoler la variation pure due au prix des actions */
+        return Math.round((x.valorisation_totale - appDep) * 100) / 100;
+      }
+      return x.valorisation_totale;
+    });
+    const rawFirst = h.length ? h[0].valorisation_totale : 0;
+    const rawLast = h.length ? h[h.length - 1].valorisation_totale : 0;
+    const bourseDiff = Math.round(((rawLast - rawFirst) - apportsDiff) * 100) / 100;
+    const bourseBase = rawFirst;
+    return {
+      isReal: true,
+      isIntraday: false,
+      labels: h.map(x => x.label),
+      notes: h.map(x => x.evenement || 'Suivi du PEA'),
+      values,
+      apportsAt: h.map(x => Math.round(((x.apports_cumules || 0) - baseApp) * 100) / 100),
+      cac: [],
+      apportsDiff,
+      bourseDiff,
+      bourseBase
+    };
+  }
+
   const n = s1.dates.length;
   const take = Math.min(n, PERIOD_CONFIG[period].bars);
   const start = Math.max(0, n - take);
-  const vals = (actionsOnly ? s1.actions : s1.total).slice(start);
+  const vals = (isBourseOnly ? s1.actions : s1.total).slice(start);
   const labels = s1.labels.slice(start);
   const cac = s1.cac40.slice(start);
   return {
     isReal: false,
+    isIntraday: false,
     labels,
-    notes: labels.map(() => actionsOnly ? 'Tes 17 actions actives' : 'Ton PEA (actions + espèces)'),
+    notes: labels.map(() => isBourseOnly ? `Tes ${DATA.actives.length} actions (hors dépôts)` : 'Ton PEA (actions + espèces actuelles)'),
     values: vals,
-    cac
+    cac,
+    apportsDiff: 0,
+    bourseDiff: null
   };
 }
 
@@ -1199,9 +1594,12 @@ function renderPeriodChart() {
   const metaEl = document.getElementById('chartHorizonMeta');
   const capEl = document.getElementById('chartCaption');
   const cmpEl = document.getElementById('chartCompareLine');
+  const splitEl = document.getElementById('chartSplitCard');
   const btnCac = document.getElementById('btnCompareCac');
 
-  metaEl.textContent = cfg.label;
+  metaEl.textContent = slice.isIntraday && DATA.serie_jour && DATA.serie_jour.session_label
+    ? `Séance · ${DATA.serie_jour.session_label}`
+    : cfg.label;
   btnCac.style.display = slice.isReal ? 'none' : 'inline-flex';
 
   const vals = slice.values;
@@ -1334,10 +1732,37 @@ function renderPeriodChart() {
 
   showPoint(pts.length - 1);
 
+  /* Décomposition claire Bourse vs Argent rajouté */
   if (slice.isReal) {
-    capEl.textContent = 'Tes vrais relevés enregistrés depuis le 12 déc. 2026. Cette courbe s\'allonge automatiquement chaque dimanche à 18 h.';
+    const bDiff = slice.bourseDiff || 0;
+    const bPct = slice.bourseBase > 0 ? (bDiff / slice.bourseBase) * 100 : 0;
+    const bCls = bDiff >= 0 ? 'pos' : 'neg';
+    const appDiff = slice.apportsDiff || 0;
+    splitEl.style.display = 'grid';
+    splitEl.innerHTML = `
+      <div class="split-cell">
+        <span class="split-key">Évolution due aux actions</span>
+        <span class="split-val tnum ${bCls}">${fmtEur(bDiff, true)} (${fmtPct(bPct)})</span>
+      </div>
+      <div class="split-cell">
+        <span class="split-key">Argent rajouté (dépôts)</span>
+        <span class="split-val tnum">${fmtEur(appDiff, true)}</span>
+      </div>
+    `;
+    capEl.textContent = chartMode === 'bourse'
+      ? (appDiff !== 0
+          ? `Courbe hors dépôts : elle bouge uniquement quand le prix de tes actions évolue (tes ${fmtEur(appDiff, true)} de versements sont isolés à part).`
+          : 'Courbe hors dépôts : elle bouge uniquement quand le prix de tes actions évolue.')
+      : 'Valeur totale réelle de ton PEA depuis le 12 déc. 2026, dépôts compris. Enrichie automatiquement chaque jour de Bourse.';
   } else {
-    capEl.textContent = 'Touche ou glisse sur la courbe pour explorer une date. Calculé sur les vrais cours de Bourse de tes 17 actions actuelles.';
+    splitEl.style.display = 'none';
+    if (slice.isIntraday) {
+      capEl.textContent = 'Touche ou glisse sur la courbe pour suivre la séance toutes les 15 min (évolution 100 % liée au prix des actions, hors dépôts).';
+    } else {
+      capEl.textContent = chartMode === 'bourse'
+        ? `Touche ou glisse sur la courbe pour explorer une date. Variation pure du prix de tes ${DATA.actives.length} actions actuelles, sans effet des dépôts.`
+        : 'Touche ou glisse sur la courbe pour explorer une date. Inclut tes espèces actuelles en plus de tes actions.';
+    }
   }
 
   renderMoversForPeriod();
@@ -1354,6 +1779,10 @@ function renderMoversForPeriod() {
   const baisses = valid.slice().sort((a, b) => a[field] - b[field]).slice(0, 3);
 
   function fill(id, items) {
+    if (!items.length) {
+      document.getElementById(id).innerHTML = `<div class="muted" style="font-size:13px;padding:6px 0;">Disponible sur l'appli en ligne.</div>`;
+      return;
+    }
     document.getElementById(id).innerHTML = items.map(it => {
       const v = it[field];
       const cls = v >= 0 ? 'pos' : 'neg';
@@ -1379,15 +1808,17 @@ if (!appInitialized) {
     renderPeriodChart();
   });
 
-  document.getElementById('btnCompareCac').addEventListener('click', function () {
-    compareCac = !compareCac;
-    this.setAttribute('aria-pressed', compareCac ? 'true' : 'false');
+  document.getElementById('chartModeSwitch').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    chartMode = btn.dataset.mode;
+    document.querySelectorAll('#chartModeSwitch .mode-btn').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
     renderPeriodChart();
   });
 
-  document.getElementById('btnScopeMode').addEventListener('click', function () {
-    actionsOnly = !actionsOnly;
-    this.setAttribute('aria-pressed', actionsOnly ? 'true' : 'false');
+  document.getElementById('btnCompareCac').addEventListener('click', function () {
+    compareCac = !compareCac;
+    this.setAttribute('aria-pressed', compareCac ? 'true' : 'false');
     renderPeriodChart();
   });
 }
@@ -1434,6 +1865,11 @@ const themeBannerText = document.getElementById('themeBannerText');
 
 function stockMetricForHorizon(a, h) {
   if (h === 'achat') return { pct: a.perf_pct, label: fmtEur(a.pmv, true) + ' (' + fmtPct(a.perf_pct) + ')' };
+  if (h === 'jour') {
+    if (a.var_jour === null || a.var_jour === undefined) return { pct: null, label: 'Jour : n/d' };
+    const eurTxt = (a.gain_jour_eur !== null && a.gain_jour_eur !== undefined) ? fmtEur(a.gain_jour_eur, true) + ' (' + fmtPct(a.var_jour) + ')' : fmtPct(a.var_jour);
+    return { pct: a.var_jour, label: eurTxt };
+  }
   const map = { '1s': ['var_1s', '7\u00A0j'], '1m': ['var_1m', '1\u00A0mois'], '3m': ['var_3m', '3\u00A0mois'], '6m': ['var_6m', '6\u00A0mois'], '1a': ['var_1a', '1\u00A0an'] };
   const [field, tag] = map[h];
   const v = a[field];
@@ -1710,12 +2146,19 @@ function openStockSheet(nom, trigger) {
 
   renderStockMiniChart(stock);
 
-  const horizons = [
-    ['7\u00A0j', stock.var_1s],
-    ['1\u00A0mois', stock.var_1m],
-    ['3\u00A0mois', stock.var_3m],
-    ['1\u00A0an', stock.var_1a]
-  ];
+  const horizons = (stock.var_jour !== null && stock.var_jour !== undefined)
+    ? [
+        ['Jour', stock.var_jour],
+        ['7\u00A0j', stock.var_1s],
+        ['1\u00A0mois', stock.var_1m],
+        ['1\u00A0an', stock.var_1a]
+      ]
+    : [
+        ['7\u00A0j', stock.var_1s],
+        ['1\u00A0mois', stock.var_1m],
+        ['3\u00A0mois', stock.var_3m],
+        ['1\u00A0an', stock.var_1a]
+      ];
   document.getElementById('sheetHorizons').innerHTML = horizons.map(([lbl, val]) => {
     const cls = val === null || val === undefined ? 'muted' : (val >= 0 ? 'pos' : 'neg');
     return `<div class="horizon-cell"><span>${lbl}</span><strong class="tnum ${cls}">${fmtPct(val)}</strong></div>`;
@@ -1806,10 +2249,15 @@ document.addEventListener('keydown', e => {
   const errEl = document.getElementById('lockError');
   const submitBtn = document.getElementById('lockSubmitBtn');
   const lockBtn = document.getElementById('lockBtn');
+  const refreshBtn = document.getElementById('refreshBtn');
   let activeCode = null;
+  let basePayload = null;
   let lastVaultStamp = null;
+  let lastLiveStamp = null;
+  let isRefreshing = false;
 
   lockBtn.style.display = 'inline-grid';
+  if (refreshBtn) refreshBtn.style.display = 'inline-grid';
 
   function b64ToBytes(b64) {
     const bin = atob(b64);
@@ -1836,6 +2284,18 @@ document.addEventListener('keydown', e => {
     return JSON.parse(new TextDecoder().decode(plainBuf));
   }
 
+  async function fetchLiveDecrypted(code) {
+    try {
+      const r = await fetch('live.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return null;
+      const encLive = await r.json();
+      lastLiveStamp = encLive.ts || null;
+      return await decryptVault(encLive, code);
+    } catch {
+      return null;
+    }
+  }
+
   async function loadAndUnlock(code, silent = false) {
     if (!silent) {
       errEl.textContent = '';
@@ -1848,13 +2308,15 @@ document.addEventListener('keydown', e => {
       const vault = await resp.json();
       const decrypted = await decryptVault(vault, code.trim());
       activeCode = code.trim();
+      basePayload = decrypted;
       lastVaultStamp = vault.ts || null;
       if (remember.checked) {
         try { localStorage.setItem(STORE_KEY, activeCode); } catch {}
       } else {
         try { localStorage.removeItem(STORE_KEY); } catch {}
       }
-      renderAppData(decrypted);
+      const liveData = await fetchLiveDecrypted(activeCode);
+      renderAppData(liveData ? mergeLiveQuotes(basePayload, liveData) : basePayload);
       overlay.style.display = 'none';
       input.value = '';
       input.setAttribute('aria-invalid', 'false');
@@ -1873,6 +2335,47 @@ document.addEventListener('keydown', e => {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Ouvrir mon PEA';
     }
+  }
+
+  async function refreshAll(force = false) {
+    if (!activeCode || isRefreshing) return;
+    isRefreshing = true;
+    if (refreshBtn) refreshBtn.classList.add('loading');
+    try {
+      const [vResp, lResp] = await Promise.all([
+        fetch('vault.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null),
+        fetch('live.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
+      ]);
+      let changed = false;
+      if (vResp && vResp.ok) {
+        const vJson = await vResp.json();
+        if (force || !basePayload || (vJson.ts && vJson.ts !== lastVaultStamp)) {
+          basePayload = await decryptVault(vJson, activeCode);
+          lastVaultStamp = vJson.ts || null;
+          changed = true;
+        }
+      }
+      let liveData = null;
+      if (lResp && lResp.ok) {
+        const lJson = await lResp.json();
+        if (force || changed || (lJson.ts && lJson.ts !== lastLiveStamp)) {
+          liveData = await decryptVault(lJson, activeCode);
+          lastLiveStamp = lJson.ts || null;
+          changed = true;
+        }
+      }
+      if (changed && basePayload) {
+        renderAppData(liveData ? mergeLiveQuotes(basePayload, liveData) : basePayload);
+      }
+    } catch {}
+    finally {
+      isRefreshing = false;
+      if (refreshBtn) setTimeout(() => refreshBtn.classList.remove('loading'), 300);
+    }
+  }
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => refreshAll(true));
   }
 
   eyeBtn.addEventListener('click', () => {
@@ -1894,22 +2397,23 @@ document.addEventListener('keydown', e => {
 
   lockBtn.addEventListener('click', () => {
     activeCode = null;
+    basePayload = null;
     DATA = null;
     try { localStorage.removeItem(STORE_KEY); } catch {}
     location.reload();
   });
 
-  // Rafraîchissement automatique au retour sur l'application (après le bilan du dimanche)
+  // Rafraîchissement automatique au retour sur l'application et toutes les 5 min quand ouverte
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && activeCode) {
-      fetch('vault.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(r => r.ok ? r.json() : null)
-        .then(v => {
-          if (v && v.ts && v.ts !== lastVaultStamp) loadAndUnlock(activeCode, true);
-        })
-        .catch(() => {});
+      refreshAll(false);
     }
   });
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && activeCode) {
+      refreshAll(false);
+    }
+  }, 5 * 60 * 1000);
 
   let savedCode = null;
   try { savedCode = localStorage.getItem(STORE_KEY); } catch {}

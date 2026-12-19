@@ -1,0 +1,38 @@
+name: Mise a jour cours live
+
+on:
+  schedule:
+    - cron: '*/15 7-17 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-quotes
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Mettre a jour live.json chiffre
+        env:
+          MON_PEA_SECRET: ${{ secrets.MON_PEA_SECRET }}
+          MON_PEA_TICKERS: ${{ secrets.MON_PEA_TICKERS }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 scripts/update_live.py
+
+      - name: Publier live.json
+        run: |
+          if [ -n "$(git status --porcelain live.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add live.json
+            git commit -m "Actualisation cours chiffres"
+            git pull --rebase origin main
+            git push origin main
+          fi
